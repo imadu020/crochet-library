@@ -453,16 +453,10 @@ def stitch_page(st):
 </figure>"""
     used = ""
     if st["used_in"]:
-        cards = "".join(
-            f'<a class="card" href="/patterns/{p}/"><span class="card-title">{esc(PBY_SLUG[p]["name"])}</span>'
-            f'<span class="card-ex">{esc(PBY_SLUG[p]["ptype"])} · {esc(PBY_SLUG[p]["level"])} · hook {esc(PBY_SLUG[p]["hook"])}</span>'
-            f'<span class="card-go">Free pattern →</span></a>' for p in st["used_in"])
+        cards = "".join(pattern_card(PBY_SLUG[p]) for p in st["used_in"])
         used = f'<section><h2>Free patterns that use this stitch</h2><div class="cards">{cards}</div></section>'
     sibs = [s for s in ALL_STITCHES if s["cat"] == st["cat"] and s["slug"] != slug][:6]
-    rel = "".join(
-        f'<a class="card" href="/stitches/{s["slug"]}/"><span class="card-title">{esc(s["us"])}</span>'
-        f'<span class="card-ex">UK: {esc(s["uk"])} · {esc(s["diff"])}</span><span class="card-go">Learn it →</span></a>'
-        for s in sibs)
+    rel = "".join(stitch_card(s) for s in sibs)
     faqs = stitch_faqs(st)
     title = f'{st["us"]} — US & UK Terms, Step-by-Step | Crochet Library'
     desc = (f'How to crochet {st["us"].lower()} (US) = {st["uk"].lower()} (UK), abbreviation {st["abbr_us"]}/{st["abbr_uk"]}: '
@@ -555,10 +549,7 @@ def pattern_page(p):
         f'<span class="swatch" style="background:{c}" title="Suggested yarn colour {c}"></span>' for c in p["colours"])
     mats = "".join(f"<li>{esc(m)}</li>" for m in p["materials"])
     ins = "".join(f'<div class="step">{esc(s)}</div>' for s in p["instructions"])
-    st_cards = "".join(
-        f'<a class="card" href="/stitches/{s}/"><span class="card-title">{esc(BY_SLUG[s]["us"])}</span>'
-        f'<span class="card-ex">UK: {esc(BY_SLUG[s]["uk"])} · {esc(BY_SLUG[s]["diff"])}</span><span class="card-go">Stitch guide →</span></a>'
-        for s in p["stitches"])
+    st_cards = "".join(stitch_card(BY_SLUG[s]) for s in p["stitches"])
     sibs = [q for q in PATTERNS if q["ptype"] == p["ptype"] and q["slug"] != slug][:4]
     rel = "".join(pattern_card(q) for q in sibs)
     faqs = [
@@ -937,7 +928,7 @@ def home_page():
 
 def about_page():
     body = f"""
-<section class="hero"><h1>About <span>Crochet Library</span></h1></section>
+<section class="hero"><p class="kicker">Both names, every time</p><h1>About <span>Crochet Library</span></h1></section>
 <section>
 <p>Crochet Library exists because of a naming accident. In the 19th century, British and American publishers
 standardised crochet terms differently, and the two systems have confused crocheters ever since: a US
@@ -964,7 +955,7 @@ that is a bug — the whole point is that the pair travels together.</p>
 
 def privacy_page():
     body = """
-<section class="hero"><h1>Privacy</h1></section>
+<section class="hero"><p class="kicker">Plain and simple</p><h1>Privacy</h1></section>
 <section>
 <p>The tools on Crochet Library — the term converter, the dictionary filters and the glossary search — run
 entirely in your browser. Nothing you type is sent to a server, logged, or shared. There is no account
@@ -980,7 +971,7 @@ on this device only. They are never uploaded or shared; clearing your browser da
 
 def not_found():
     return head("Page not found — Crochet Library", "That page is not here.", "/404.html", noindex=True) + """
-<section class="hero"><h1>404 — <span>that stitch got dropped</span></h1>
+<section class="hero"><p class="kicker">Page not found</p><h1>404 — <span>that stitch got dropped</span></h1>
 <p class="lede">The page does not exist, but the stitch or pattern you want probably does:</p>
 <p><a class="btn" href="/stitches/">Browse the stitch dictionary</a> <a class="btn ghost" href="/patterns/">Free patterns</a></p></section>""" + foot()
 
