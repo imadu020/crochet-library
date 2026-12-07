@@ -23,6 +23,19 @@ crochet; every page of this site shows both names side by side.
   cushion, filet table runner. Each has materials, gauge, finished size,
   a suggested yarn-colour palette, stitches-used cards (with UK names) and
   full row-by-row instructions. No sign-up, no paid second half.
+- **Pattern Builder (`/pattern-builder/`, added 7 Dec 2026):** the winner-pattern
+  workflow on top of the library — every stitch page carries a "Start a project
+  with this stitch" button and the homepage hero has a pick-a-stitch picker,
+  both opening the builder with that stitch loaded. Big tap-friendly +/− row
+  counter, the stitch's own row/round-repeat reminder pulled verbatim from its
+  dictionary steps (never invented), optional target rows with progress %,
+  and projects (name, stitch, rows, target, last-updated) saved in the
+  visitor's browser localStorage only — honestly labelled "saved on this
+  device only", no sign-up, counter auto-persists across reloads. Logic in
+  `assets/js/builder.js` (storage core exposed as `window.CrochetProjects`);
+  tests: `python3 tests/test_builder.py` (204 checks incl. reminder ==
+  dictionary-steps fidelity) + `node tests/test_builder_js.js` (20 checks:
+  save/resume/delete, progress %, persistence across a simulated reload).
 - **Tools:** US ↔ UK terms converter (instant, client-side) + full chart;
   abbreviations glossary with a live filter (the dangerous sc/dc/tr shifts
   flagged); hook-size conversion chart (mm / US / old UK); yarn-weight chart
@@ -32,7 +45,7 @@ crochet; every page of this site shows both names side by side.
   Council equivalents: sc US = dc UK, dc US = tr UK, hdc US = htr UK,
   tr US = dtr UK, dtr US = trtr UK. Hook chart values are the standard
   published conversions (5.00 mm = US H-8 = UK 6, etc.).
-- Build: `python3 build.py` → 72 static pages + sitemap.xml (71 URLs) +
+- Build: `python3 build.py` → 73 static pages + sitemap.xml (72 URLs) +
   robots.txt + IndexNow key file. Data lives in the `data_*.py` modules;
   tools run from `assets/js/app.js` (shared with the pages).
 - Verify (all passing, 7 Dec 2026): `python3 tests/spotcheck.py` — **189 checks**:

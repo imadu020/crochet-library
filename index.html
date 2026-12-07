@@ -29,7 +29,7 @@
 <header class="site-head">
   <div class="head-in">
     <a class="brand" href="/"><span class="logo-mark">C</span>Crochet<span>Library</span></a>
-    <nav><a href="/stitches/">Stitch Dictionary</a><a href="/patterns/">Free Patterns</a><a href="/learn/">Learn in Order</a><a href="/us-uk-terms/">US ↔ UK Terms</a><a href="/hook-sizes/">Hook Sizes</a></nav>
+    <nav><a href="/stitches/">Stitch Dictionary</a><a href="/patterns/">Free Patterns</a><a href="/pattern-builder/">Pattern Builder</a><a href="/learn/">Learn in Order</a><a href="/us-uk-terms/">US ↔ UK Terms</a><a href="/hook-sizes/">Hook Sizes</a></nav>
   </div>
 </header>
 <main>
@@ -42,6 +42,19 @@
   step-by-step instructions and an illustration — plus 17 free original patterns. Built because
   "US single crochet = UK double crochet" has ruined more blankets than bad yarn ever will.</p>
   <p><a class="btn" href="/learn/">Start learning — step 1</a> <a class="btn ghost" href="/us-uk-terms/">Convert a term</a></p>
+  <div class="tool builder-teaser" data-builder-picker>
+    <h2>Start a project — pick a stitch, start counting</h2>
+    <p>The free <a href="/pattern-builder/">Pattern Builder</a> turns any stitch into a project: a big
+    tap-friendly row counter, the stitch's own row-repeat reminder, an optional target with progress %,
+    and projects you can resume any time.</p>
+    <div class="filters">
+      <label class="fld">Pick a stitch
+        <select data-builder-stitch><option value="chain-stitch">Chain stitch (US) · Chain stitch (UK)</option><option value="slip-stitch">Slip stitch (US) · Slip stitch (UK)</option><option value="single-crochet">Single crochet (US) · Double crochet (UK)</option><option value="half-double-crochet">Half double crochet (US) · Half treble crochet (UK)</option><option value="double-crochet" selected>Double crochet (US) · Treble crochet (UK)</option><option value="treble-crochet">Treble crochet (US) · Double treble crochet (UK)</option><option value="double-treble-crochet">Double treble crochet (US) · Treble treble crochet (UK)</option><option value="magic-ring">Magic ring (adjustable ring) (US) · Magic ring (adjustable ring) (UK)</option><option value="front-post-double-crochet">Front post double crochet (US) · Front post treble crochet (UK)</option><option value="back-post-double-crochet">Back post double crochet (US) · Back post treble crochet (UK)</option><option value="moss-stitch">Moss stitch (linen stitch) (US) · Moss stitch (linen stitch) (UK)</option><option value="lemon-peel-stitch">Lemon peel stitch (US) · Lemon peel stitch (UK)</option><option value="crunch-stitch">Crunch stitch (US) · Crunch stitch (UK)</option><option value="suzette-stitch">Suzette stitch (US) · Suzette stitch (UK)</option><option value="herringbone-half-double-crochet">Herringbone half double crochet (US) · Herringbone half treble crochet (UK)</option><option value="camel-stitch">Camel stitch (third-loop half double) (US) · Third-loop half treble crochet (UK)</option><option value="waffle-stitch">Waffle stitch (US) · Waffle stitch (UK)</option><option value="alpine-stitch">Alpine stitch (US) · Alpine stitch (UK)</option><option value="star-stitch">Star stitch (US) · Star stitch (UK)</option><option value="basketweave-stitch">Basketweave stitch (US) · Basketweave stitch (UK)</option><option value="bean-stitch">Bean stitch (US) · Bean stitch (UK)</option><option value="waistcoat-stitch">Waistcoat stitch (US) · Waistcoat stitch (UK)</option><option value="shell-stitch">Shell stitch (US) · Shell stitch (UK)</option><option value="v-stitch">V-stitch (US) · V-stitch (UK)</option><option value="crossed-double-crochet">Crossed double crochet (US) · Crossed treble crochet (UK)</option><option value="picot-stitch">Picot stitch (US) · Picot stitch (UK)</option><option value="arcade-stitch">Arcade stitch (US) · Arcade stitch (UK)</option><option value="catherine-wheel-stitch">Catherine wheel stitch (US) · Catherine wheel stitch (UK)</option><option value="puff-stitch">Puff stitch (US) · Puff stitch (UK)</option><option value="bobble-stitch">Bobble stitch (US) · Bobble stitch (UK)</option><option value="popcorn-stitch">Popcorn stitch (US) · Popcorn stitch (UK)</option><option value="cluster-stitch">Cluster stitch (US) · Cluster stitch (UK)</option><option value="bullion-stitch">Bullion stitch (US) · Bullion stitch (roll stitch) (UK)</option><option value="granny-square">Granny square (US) · Granny square (UK)</option><option value="solid-granny-square">Solid granny square (US) · Solid granny square (UK)</option><option value="sunburst-granny-square">Sunburst granny square (US) · Sunburst granny square (UK)</option><option value="african-flower">African flower motif (US) · African flower motif (UK)</option><option value="granny-stripe">Granny stripe (US) · Granny stripe (UK)</option><option value="chevron-stitch">Chevron (ripple) stitch (US) · Chevron (ripple) stitch (UK)</option><option value="corner-to-corner-c2c">Corner-to-corner (C2C) (US) · Corner-to-corner (C2C) (UK)</option><option value="tunisian-simple-stitch">Tunisian simple stitch (US) · Tunisian simple stitch (UK)</option><option value="filet-crochet">Filet crochet (US) · Filet crochet (UK)</option><option value="spike-stitch">Spike stitch (long single crochet) (US) · Spike stitch (long double crochet) (UK)</option><option value="reverse-single-crochet">Reverse single crochet (crab stitch) (US) · Reverse double crochet (crab stitch) (UK)</option></select>
+      </label>
+    </div>
+    <p><button type="button" class="btn" data-builder-start>Start counting →</button></p>
+    <p class="small">Free · No sign-up · Projects are saved on this device only — they do not sync between devices.</p>
+  </div>
 </section>
 <section>
   <h2>Most-loved stitches</h2>
@@ -88,5 +101,6 @@
 </footer>
 <script src="/assets/js/ads.js" defer></script>
 <script src="/assets/js/app.js" defer></script>
+<script src="/assets/js/builder.js" defer></script>
 </body>
 </html>

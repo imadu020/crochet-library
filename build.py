@@ -29,6 +29,7 @@ N_STITCHES = len(ALL_STITCHES)
 N_PATTERNS = len(PATTERNS)
 
 NAV = [("Stitch Dictionary", "/stitches/"), ("Free Patterns", "/patterns/"),
+       ("Pattern Builder", "/pattern-builder/"),
        ("Learn in Order", "/learn/"), ("US ↔ UK Terms", "/us-uk-terms/"),
        ("Hook Sizes", "/hook-sizes/")]
 
@@ -197,6 +198,7 @@ def foot():
 </footer>
 <script src="/assets/js/ads.js" defer></script>
 <script src="/assets/js/app.js" defer></script>
+<script src="/assets/js/builder.js" defer></script>
 </body>
 </html>
 """
@@ -264,6 +266,95 @@ def symbol_svg(key):
             f'<span class="symbol-cap">chart symbol</span></span>')
 
 
+# ------------------------------------------------------------ pattern builder
+def stitch_reminder(st):
+    """The stitch's real row/round-repeat guidance, pulled verbatim from its
+    own dictionary steps — never invented. Falls back to the final step
+    (usually the repeat/edge note) when no step names a row or round."""
+    picks = [s for s in st["steps"]
+             if any(k in s.lower() for k in ("repeat", "row", "round"))]
+    return picks[:3] if picks else st["steps"][-1:]
+
+
+def stitch_data_json():
+    data = [{"slug": s["slug"], "us": s["us"], "uk": s["uk"],
+             "abbr_us": s["abbr_us"], "abbr_uk": s["abbr_uk"], "diff": s["diff"],
+             "reminder": stitch_reminder(s), "good_for": s["good_for"],
+             "url": f'/stitches/{s["slug"]}/'} for s in ALL_STITCHES]
+    return json.dumps(data)
+
+
+def stitch_options(selected=""):
+    return "".join(
+        f'<option value="{s["slug"]}"{" selected" if s["slug"] == selected else ""}>'
+        f'{esc(s["us"])} (US) · {esc(s["uk"])} (UK)</option>' for s in ALL_STITCHES)
+
+
+BUILDER_FAQS = [
+    ("Is the Pattern Builder free?",
+     "Yes — the row counter and project saving are completely free, with no sign-up and no account. The site is supported by the ads in the marked slots."),
+    ("Where are my projects saved?",
+     "On this device only, in your browser's local storage. They are not uploaded anywhere and there is no account to sign into — which also means they will not follow you to another phone or computer, and clearing your browser data deletes them."),
+    ("Does the counter remember where I stopped?",
+     "Yes. Every tap is saved on this device as you go, so you can close the page, come back tomorrow, and the counter — and every project under My Projects — is exactly where you left it."),
+]
+
+
+def builder_page():
+    body = f"""
+<section class="hero">
+  <p class="kicker">Free · No sign-up · Saved on this device only</p>
+  <h1>Pattern Builder — count rows, <span>finish the project</span></h1>
+  <p class="lede">Pick any of the {N_STITCHES} stitches in the dictionary, tap the big counter as you finish
+  each row, and watch your project grow toward its target. Your counter and your projects are saved
+  on this device only, in your browser — close the page and come back, and everything is where you left it.
+  Pair it with any of the {N_PATTERNS} free patterns, or start straight from a stitch below.</p>
+</section>
+<section class="tool builder" data-builder>
+  <h2>Row counter</h2>
+  <div class="filters">
+    <label class="fld">Project name
+      <input type="text" data-pb-name placeholder="e.g. Sunday blanket" autocomplete="off">
+    </label>
+    <label class="fld">Stitch
+      <select data-pb-stitch>{stitch_options()}</select>
+    </label>
+    <label class="fld">Target rows (optional)
+      <input type="number" data-pb-target min="0" step="1" inputmode="numeric" placeholder="e.g. 94">
+    </label>
+  </div>
+  <div class="pb-reminder" data-pb-reminder></div>
+  <div class="pb-counter">
+    <button type="button" class="pb-btn" data-pb-minus aria-label="Subtract one row">−</button>
+    <div class="pb-count-box"><span class="pb-count" data-pb-count>0</span><span class="pb-count-label">rows done</span></div>
+    <button type="button" class="pb-btn" data-pb-plus aria-label="Add one row">+</button>
+  </div>
+  <div class="pb-progress"><div class="pb-bar" data-pb-bar></div></div>
+  <p class="calc-out" data-pb-progress-text></p>
+  <p>
+    <button type="button" class="btn" data-pb-save>Save project</button>
+    <button type="button" class="btn ghost" data-pb-reset>Reset counter</button>
+  </p>
+  <p class="small" data-pb-status role="status"></p>
+  <p class="small">Honest limitation: projects are saved on this device only (browser local storage) —
+  they do not sync to other devices, and clearing your browser data deletes them. No account, nothing uploaded.</p>
+</section>
+<section>
+  <h2>My Projects</h2>
+  <p class="small">Saved on this device only. Tap “Resume counting” to pick a project up exactly where you left it.</p>
+  <p data-pb-empty>No saved projects yet — set up the counter above and press “Save project”.</p>
+  <div class="cards" data-pb-list></div>
+</section>
+<section>
+  <h2>Common questions</h2>
+  {faq_html(BUILDER_FAQS)}
+</section>
+<script type="application/json" id="stitch-data">{stitch_data_json()}</script>"""
+    return page("Pattern Builder — Free Crochet Row Counter & Project Tracker | Crochet Library",
+                "Free crochet pattern builder: pick a stitch, count rows with a big tap-friendly counter, set a target and save projects on your device. No sign-up.",
+                "/pattern-builder/", body, faq_ld(BUILDER_FAQS))
+
+
 # ------------------------------------------------------------ stitch pages
 def stitch_faqs(st):
     faqs = [
@@ -323,6 +414,8 @@ def stitch_page(st):
     <div class="answer-cell"><span class="answer-label">Difficulty</span><span class="answer-big">{esc(st['diff'])}</span><span class="answer-sub">{esc(CAT_NAME[st['cat']])} {symbol_svg(st['symbol'])}</span></div>
   </div>
   <p class="small">New to the US/UK split? A US single crochet is a UK double crochet — <a href="/us-uk-terms/">the full converter explains it</a>.</p>
+  <p><a class="btn" href="/pattern-builder/?stitch={slug}">Start a project with this stitch</a>
+  <span class="small">Free row counter — no sign-up, projects saved on this device only.</span></p>
 </section>
 {img_html}
 <section>
@@ -673,6 +766,19 @@ def home_page():
   step-by-step instructions and an illustration — plus {N_PATTERNS} free original patterns. Built because
   "US single crochet = UK double crochet" has ruined more blankets than bad yarn ever will.</p>
   <p><a class="btn" href="/learn/">Start learning — step 1</a> <a class="btn ghost" href="/us-uk-terms/">Convert a term</a></p>
+  <div class="tool builder-teaser" data-builder-picker>
+    <h2>Start a project — pick a stitch, start counting</h2>
+    <p>The free <a href="/pattern-builder/">Pattern Builder</a> turns any stitch into a project: a big
+    tap-friendly row counter, the stitch's own row-repeat reminder, an optional target with progress %,
+    and projects you can resume any time.</p>
+    <div class="filters">
+      <label class="fld">Pick a stitch
+        <select data-builder-stitch>{stitch_options("double-crochet")}</select>
+      </label>
+    </div>
+    <p><button type="button" class="btn" data-builder-start>Start counting →</button></p>
+    <p class="small">Free · No sign-up · Projects are saved on this device only — they do not sync between devices.</p>
+  </div>
 </section>
 <section>
   <h2>Most-loved stitches</h2>
@@ -739,6 +845,8 @@ def privacy_page():
 entirely in your browser. Nothing you type is sent to a server, logged, or shared. There is no account
 and we ask for no personal details. This site shows ads served by Adsterra; ad partners may use cookies
 to show and measure ads.</p>
+<p>The Pattern Builder's row counter and saved projects are stored in your browser's local storage,
+on this device only. They are never uploaded or shared; clearing your browser data deletes them.</p>
 </section>"""
     return page("Privacy — Crochet Library",
                 "Crochet Library's tools run in your browser. Nothing you type is sent anywhere, and there is no account.",
@@ -765,6 +873,7 @@ PAGES["abbreviations/index.html"] = abbreviations_page()
 PAGES["hook-sizes/index.html"] = hooks_page()
 PAGES["yarn-weights/index.html"] = yarn_page()
 PAGES["learn/index.html"] = learn_page()
+PAGES["pattern-builder/index.html"] = builder_page()
 PAGES["about/index.html"] = about_page()
 PAGES["privacy/index.html"] = privacy_page()
 PAGES["404.html"] = not_found()
