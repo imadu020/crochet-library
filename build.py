@@ -1,0 +1,815 @@
+#!/usr/bin/env python3
+"""Crochet Library — stitch dictionary + free patterns, US & UK terms side by side.
+Static build, fleet pattern. Colour #880E4F (hard plum) on pure white.
+Launched 7 December 2026.
+
+Terminology follows the Craft Yarn Council: US single crochet = UK double
+crochet, US double crochet = UK treble, US half double = UK half treble,
+US treble = UK double treble, US double treble = UK treble treble.
+Every pattern is original to this site."""
+import json, os
+from data_stitches import STITCHES, CATS
+from data_stitches2 import STITCHES_2
+from data_stitches3 import STITCHES_3
+from data_patterns import PATTERNS, PATTERN_TYPES
+from data_tools import TERMS, GLOSSARY, HOOKS, YARN_WEIGHTS, LEARN_PATH
+
+ALL_STITCHES = STITCHES + STITCHES_2 + STITCHES_3
+BY_SLUG = {s["slug"]: s for s in ALL_STITCHES}
+PBY_SLUG = {p["slug"]: p for p in PATTERNS}
+CAT_NAME = {k: n for k, n, _ in CATS}
+CAT_BLURB = {k: b for k, _, b in CATS}
+
+BASE = "https://crochet-library.pages.dev"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CHECKED = "7 December 2026"
+INDEXNOW_KEY = "02194c792292ea9b2975feefd70de952"
+BRAND = "Crochet Library"
+N_STITCHES = len(ALL_STITCHES)
+N_PATTERNS = len(PATTERNS)
+
+NAV = [("Stitch Dictionary", "/stitches/"), ("Free Patterns", "/patterns/"),
+       ("Learn in Order", "/learn/"), ("US ↔ UK Terms", "/us-uk-terms/"),
+       ("Hook Sizes", "/hook-sizes/")]
+
+
+def img_exists(slug):
+    return os.path.exists(os.path.join(ROOT, "assets", "img", "stitches", slug + ".jpg"))
+
+
+def head(title, desc, path, ld_extra="", noindex=False):
+    url = BASE + path
+    ld = ('{"@context":"https://schema.org","@type":"WebSite","name":"Crochet Library","url":"' + BASE + '/"}')
+    robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
+    canon = '' if noindex else f'<link rel="canonical" href="{url}">'
+    # GA property is created in the launch chain; the gtag block is added then (fleet pattern).
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+{robots}{canon}
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
+<meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Crochet Library">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{ld}</script>
+{ld_extra}
+</head>
+<body>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="logo-mark">C</span>Crochet<span>Library</span></a>
+    <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
+  </div>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+"""
+
+
+SISTERS = [
+    ("Mehndi Studio", "M", "#7F1D1D", "https://mehndi-studio.pages.dev", "A design library for mehndi — hundreds of illustrated designs, like our stitch library"),
+    ("Times Tables World", "T", "#00B0FF", "https://times-tables-world.pages.dev", "Learn step by step, in five languages — the same patient teaching, for maths"),
+    ("Party Questions Hub", "P", "#E91E63", "https://party-questions.pages.dev", "Clean family party games — for when the crochet circle turns into a party"),
+]
+
+
+def sisters():
+    cards = "".join(
+        f'<a class="sister-card" style="--sc:{c}" href="{u}">'
+        f'<span class="sister-mark">{m}</span><span class="sister-body"><strong>{n}</strong>'
+        f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
+        for n, m, c, u, d in SISTERS)
+    return f"""<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid">{cards}</div>
+</section>
+"""
+
+
+DIRECTORY = [('Study & Scholarships',
+  [('ScholarPath', 'https://web.scholarpath.workers.dev', 'Scholarships for Pakistani students'),
+   ('Scholarship Deadline Wire', 'https://scholarship-deadline-wire.pages.dev', 'Verified scholarship deadlines, dated'),
+   ('Test Arena', 'https://test-arena.pages.dev', 'Every type of test, every level — timed mocks'),
+   ('Result Hub', 'https://result-hub.pages.dev', 'Board notifications, past papers & study PDFs'),
+   ('Meritwala', 'https://meritwala.pages.dev', 'MDCAT merit calculator'),
+   ('GradeHisab', 'https://gradehisab.pages.dev', 'GPA & CGPA calculator'),
+   ('Typing Test Hub', 'https://typingtesthub.pages.dev', 'Typing speed test & courses'),
+   ('FundsProof', 'https://fundsproof.pages.dev', 'Proof-of-funds calculator for visas')]),
+ ('Travel & Visas',
+  [('ETA Atlas', 'https://eta-atlas.pages.dev', 'ETA, ESTA & ETIAS checker'),
+   ('Arrival Atlas', 'https://arrival-atlas.pages.dev', 'Digital arrival forms guide'),
+   ('Travel Rules Wire', 'https://travel-rules-wire.pages.dev', 'Travel rules, dated changes'),
+   ('Descent Atlas', 'https://citizenship-atlas.pages.dev', 'Citizenship by descent checker'),
+   ('Work-Abroad Finder', 'https://work-abroad-finder.pages.dev', 'Work abroad by passport & age'),
+   ('UAE Fines Hub', 'https://uae-fines-hub.pages.dev', 'UAE fines & overstay costs'),
+   ('Gulf Settlement Wire', 'https://gulf-settlement-wire.pages.dev', 'Gulf gratuity & settlement rights'),
+   ('PaperChain', 'https://paperchain.pages.dev', 'Apostille & attestation chain builder'),
+   ('CanIPackIt', 'https://canipackit.pages.dev', 'Food & customs packing checker'),
+   ('Family Rights Atlas', 'https://family-rights-atlas.pages.dev', 'Spouse & dependant rights abroad')]),
+ ('Creator Tools',
+  [('CreatorFlow', 'https://creatorsflow-ai.pages.dev', 'Free tools for YouTubers'),
+   ('SubtitleFlow', 'https://subtitleflow-ai.pages.dev', 'Subtitle tools & converters'),
+   ('Creator Money Wire', 'https://creator-money-wire.pages.dev', 'YouTube pay & policy news'),
+   ('YT Earnings', 'https://yt-earnings.pages.dev', 'YouTube money calculator'),
+   ('PriceMyDeal', 'https://pricemydeal.pages.dev', 'Brand-deal price calculator'),
+   ('CutMint', 'https://cutmint.pages.dev', 'Auto video editor in your browser'),
+   ('SoundMint', 'https://soundmint-b7t.pages.dev', 'Beat maker & voice studio'),
+   ('ToonMint', 'https://toonmint.pages.dev', 'Cartoon & animation maker'),
+   ('PhotoMint', 'https://photomint.pages.dev', 'Photo editor & ID photos'),
+   ('GuestMint', 'https://guestmint.pages.dev', 'Record podcast guests remotely'),
+   ('ClipMint', 'https://clipmint-580.pages.dev', 'Shorts clipping & captions service')]),
+ ('Money & Pakistan Tools',
+  [('PakCalc', 'https://pakcalc.pages.dev', 'Pakistan income tax calculator'),
+   ('BijliHisab', 'https://bijlihisab.pages.dev', 'Electricity bill calculator'),
+   ('PhoneHisab', 'https://phonehisab.pages.dev', 'Mobile PTA tax calculator')]),
+ ('Everyday Tools',
+  [('Data File Workbench', 'https://datafileworkbench.pages.dev', 'Convert & clean data files'),
+   ('PDF Tools Hub', 'https://pdftoolshub.pages.dev', 'PDF tools in your browser'),
+   ('Image Tools Hub', 'https://imagetoolshub-38j.pages.dev', 'Image tools in your browser'),
+   ('Text Tools Hub', 'https://texttoolshub.pages.dev', 'Word counter & text tools'),
+   ('DraftMint', 'https://draftmint.pages.dev', 'Writing tools & word finder'),
+   ('Word Solver', 'https://word-solver.pages.dev', 'Unscrambler, anagram solver & Wordle helper'),
+   ('Nomes do Brasil', 'https://nomes-brasil.pages.dev', 'Brazilian baby name meanings'),
+   ('Datemint', 'https://datemint.pages.dev', 'Age & date calculators'),
+   ('Qraftly', 'https://qraftly.pages.dev', 'QR code maker'),
+   ('PehchanPhoto', 'https://pehchanphoto.pages.dev', 'ID photo maker')]),
+ ('Fun, Food & Family',
+  [('Playpocket', 'https://playpocket.pages.dev', '200 free browser games'),
+   ('Dreamland', 'https://dreamlandhd.pages.dev', 'Free legal movies & anime'),
+   ('Dreamland Audio', 'https://dreamland-audio.pages.dev', 'Free audiobooks read aloud'),
+   ('AniMint', 'https://animint.pages.dev', 'Anime charts, seasons & manga'),
+   ('Anime Watch-Order Wire', 'https://anime-watch-order-wire.pages.dev', 'Anime watch orders & filler skips'),
+   ('Mehndi Studio', 'https://mehndi-studio.pages.dev', 'Mehndi designs for every occasion'),
+   ('Can Dogs Eat?', 'https://can-dogs-eat.pages.dev', 'Which foods are safe for dogs — instant verdicts'),
+   ('CookTimes', 'https://cooking-times.pages.dev', 'Cooking times & temperatures, answered instantly'),
+   ('Party Questions Hub', 'https://party-questions.pages.dev', 'Clean family party question games'),
+   ('Times Tables World', 'https://times-tables-world.pages.dev', 'Times tables in five languages'),
+   ('Crochet Library', 'https://crochet-library.pages.dev', 'Stitch dictionary & free patterns, US & UK terms'),
+   ('Whirlpop', 'https://whirlpop.pages.dev', 'Spin wheel & name picker'),
+   ('PartyMint', 'https://partymint.pages.dev', 'Multiplayer party games on phones')]),
+ ('Hub', [('WebMint', 'https://webmintpk.pages.dev', 'All our sites in one hub')])]
+
+
+def directory():
+    def esc2(s):
+        return s.replace("&", "&amp;")
+    groups = ""
+    for gname, entries in DIRECTORY:
+        links = "".join(
+            f'<li><a href="{u}"><strong>{esc2(n)}</strong> — {esc2(l)}</a></li>'
+            for n, u, l in entries)
+        groups += f'<div class="fleet-group"><h3>{esc2(gname)}</h3><ul>{links}</ul></div>'
+    return ('<section class="fleet-dir" id="all-our-websites">\n'
+            '  <h2>All our websites</h2>\n'
+            '  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>\n'
+            f'  <div class="fleet-grid">{groups}</div>\n'
+            '</section>\n')
+
+
+def foot():
+    # Smartlink: when this site's Adsterra Smartlink key exists, add the labelled
+    # "Sponsored" footer link here (fleet pattern — see assets/js/ads.js config).
+    return f"""<div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+{sisters()}
+<footer class="site-foot">
+  <div class="site-foot-in">
+  <p><strong>Crochet Library</strong> — every stitch with its US and UK names side by side, step-by-step instructions, and free original patterns. Terminology checked against Craft Yarn Council standards {CHECKED}.</p>
+  <p class="foot-note">Patterns are written in US terms; the UK equivalent of every stitch is shown on its dictionary page and in the <a href="/us-uk-terms/">US ↔ UK converter</a>.</p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>
+"""
+
+
+def breadcrumb_ld(title, path):
+    label = title.split(" — ")[0].split(" | ")[0]
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Crochet Library", "item": BASE + "/"},
+                {"@type": "ListItem", "position": 2, "name": label, "item": BASE + path}]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
+
+def page(title, desc, path, body, ld_extra=""):
+    if path != "/":
+        ld_extra = ld_extra + breadcrumb_ld(title, path)
+    return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot()
+
+
+def faq_ld(faqs):
+    data = {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
+
+def faq_html(faqs):
+    return "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
+
+
+def howto_ld(st):
+    data = {"@context": "https://schema.org", "@type": "HowTo",
+            "name": f'How to crochet the {st["us"].lower()}',
+            "description": st["blurb"],
+            "step": [{"@type": "HowToStep", "position": i + 1, "text": s}
+                     for i, s in enumerate(st["steps"])]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
+
+def esc(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;")
+
+
+# Standard crochet chart symbols (inline SVG), drawn to the usual conventions:
+# chain = open oval, slip stitch = filled dot, sc = plus, hdc = plain T,
+# dc = T with one bar, tr = T with two bars, dtr = T with three bars.
+def symbol_svg(key):
+    if not key:
+        return ""
+    def t(bars):
+        lines = "".join(f'<line x1="9" y1="{22 - i * 6}" x2="27" y2="{16 - i * 6}" stroke="#880E4F" stroke-width="2.4"/>' for i in range(bars))
+        return (f'<line x1="18" y1="6" x2="18" y2="34" stroke="#880E4F" stroke-width="2.6"/>'
+                f'<line x1="7" y1="8" x2="29" y2="8" stroke="#880E4F" stroke-width="2.6"/>{lines}')
+    shapes = {
+        "chain": '<ellipse cx="18" cy="20" rx="11" ry="6.5" fill="none" stroke="#880E4F" stroke-width="2.6"/>',
+        "slst": '<circle cx="18" cy="20" r="5" fill="#880E4F"/>',
+        "sc": '<line x1="18" y1="8" x2="18" y2="32" stroke="#880E4F" stroke-width="2.6"/><line x1="8" y1="20" x2="28" y2="20" stroke="#880E4F" stroke-width="2.6"/>',
+        "hdc": t(0), "dc": t(1), "tr": t(2), "dtr": t(3),
+    }
+    if key not in shapes:
+        return ""
+    return (f'<span class="symbol-box" title="Standard crochet chart symbol">'
+            f'<svg viewBox="0 0 36 40" width="36" height="40" aria-hidden="true">{shapes[key]}</svg>'
+            f'<span class="symbol-cap">chart symbol</span></span>')
+
+
+# ------------------------------------------------------------ stitch pages
+def stitch_faqs(st):
+    faqs = [
+        (f'What is {st["us"].lower()} called in UK crochet terms?',
+         f'In UK terms the same stitch is called {st["uk"].lower()} (abbreviated {st["abbr_uk"]}). '
+         f'In US terms it is {st["us"].lower()} ({st["abbr_us"]}). The stitch itself is identical — only the name changes.'),
+        (f'Is {st["us"].lower()} suitable for beginners?',
+         {"Beginner": "Yes — this is one of the first stitches beginners learn, and this page teaches it step by step.",
+          "Easy": "Yes, with a little practice — learn the basic stitches first (chain, single crochet, double crochet), then this one.",
+          "Intermediate": "It is an intermediate stitch: learn the basic stitches first, then come back — the steps below assume you can already work them.",
+          "Advanced": "This is an advanced stitch. Master the cluster family first; patience and a smooth yarn make it far easier."}[st["diff"]]),
+        (f'What is {st["us"].lower()} used for?',
+         st["good_for"]),
+    ]
+    return faqs
+
+
+def stitch_page(st):
+    slug = st["slug"]
+    path = f"/stitches/{slug}/"
+    steps_html = "".join(
+        f'<div class="step"><strong>Step {i + 1}</strong>{esc(s)}</div>'
+        for i, s in enumerate(st["steps"]))
+    img_html = ""
+    if img_exists(slug):
+        cap = ("Step illustration generated for Crochet Library — an artist's impression to show the stitch's "
+               "texture and working direction. For exact hand movements, follow the written steps"
+               + (" and the chart symbol above." if st["symbol"] else "."))
+        img_html = f"""<figure class="stitch-fig">
+  <img src="/assets/img/stitches/{slug}.jpg" alt="Illustration of {esc(st['us'])} crochet stitch" loading="lazy">
+  <figcaption>{cap}</figcaption>
+</figure>"""
+    used = ""
+    if st["used_in"]:
+        cards = "".join(
+            f'<a class="card" href="/patterns/{p}/"><span class="card-title">{esc(PBY_SLUG[p]["name"])}</span>'
+            f'<span class="card-ex">{esc(PBY_SLUG[p]["ptype"])} · {esc(PBY_SLUG[p]["level"])} · hook {esc(PBY_SLUG[p]["hook"])}</span>'
+            f'<span class="card-go">Free pattern →</span></a>' for p in st["used_in"])
+        used = f'<section><h2>Free patterns that use this stitch</h2><div class="cards">{cards}</div></section>'
+    sibs = [s for s in ALL_STITCHES if s["cat"] == st["cat"] and s["slug"] != slug][:6]
+    rel = "".join(
+        f'<a class="card" href="/stitches/{s["slug"]}/"><span class="card-title">{esc(s["us"])}</span>'
+        f'<span class="card-ex">UK: {esc(s["uk"])} · {esc(s["diff"])}</span><span class="card-go">Learn it →</span></a>'
+        for s in sibs)
+    faqs = stitch_faqs(st)
+    title = f'{st["us"]} — US & UK Terms, Step-by-Step | Crochet Library'
+    desc = (f'How to crochet {st["us"].lower()} (US) = {st["uk"].lower()} (UK), abbreviation {st["abbr_us"]}/{st["abbr_uk"]}: '
+            f'step-by-step instructions, yarn & hook notes, and free patterns that use it.')
+    body = f"""
+<section class="hero">
+  <p class="kicker">{esc(CAT_NAME[st['cat']])} · {esc(st['diff'])} · checked {CHECKED}</p>
+  <h1>{esc(st['us'])}</h1>
+  <p class="lede">{esc(st['blurb'])}</p>
+  <div class="answer-grid">
+    <div class="answer-cell"><span class="answer-label">US term</span><span class="answer-big">{esc(st['us'])}</span><span class="answer-sub">abbreviation: {esc(st['abbr_us'])}</span></div>
+    <div class="answer-cell"><span class="answer-label">UK term</span><span class="answer-big">{esc(st['uk'])}</span><span class="answer-sub">abbreviation: {esc(st['abbr_uk'])}</span></div>
+    <div class="answer-cell"><span class="answer-label">Difficulty</span><span class="answer-big">{esc(st['diff'])}</span><span class="answer-sub">{esc(CAT_NAME[st['cat']])} {symbol_svg(st['symbol'])}</span></div>
+  </div>
+  <p class="small">New to the US/UK split? A US single crochet is a UK double crochet — <a href="/us-uk-terms/">the full converter explains it</a>.</p>
+</section>
+{img_html}
+<section>
+  <h2>Step by step (US terms)</h2>
+  <div class="steps">{steps_html}</div>
+</section>
+<section class="safe-box">
+  <h2>Yarn &amp; hook notes</h2>
+  <p>{esc(st['yarn'])}</p>
+  <p class="small"><strong>Good for:</strong> {esc(st['good_for'])}</p>
+</section>
+{used}
+<section>
+  <h2>Common questions</h2>
+  {faq_html(faqs)}
+</section>
+<section>
+  <h2>More {esc(CAT_NAME[st['cat']].lower())}</h2>
+  <div class="cards">{rel}</div>
+</section>"""
+    return page(title, desc, path, body, faq_ld(faqs) + howto_ld(st))
+
+
+def stitch_card(st):
+    return (f'<a class="card item-card" href="/stitches/{st["slug"]}/" '
+            f'data-search="{esc((st["us"] + " " + st["uk"] + " " + st["abbr_us"] + " " + st["abbr_uk"]).lower())}" '
+            f'data-diff="{esc(st["diff"])}" data-cat="{esc(st["cat"])}">'
+            f'<span class="card-title">{esc(st["us"])}</span>'
+            f'<span class="card-time">UK: {esc(st["uk"])} · {esc(st["abbr_us"])}</span>'
+            f'<span class="card-ex">{esc(st["blurb"])}</span>'
+            f'<span class="card-go">{esc(st["diff"])} — learn it step by step →</span></a>')
+
+
+def stitches_index():
+    cat_blocks = ""
+    for k, n, b in CATS:
+        cards = "".join(stitch_card(s) for s in ALL_STITCHES if s["cat"] == k)
+        cat_blocks += f'<section><h2>{esc(n)}</h2><p>{esc(b)}</p><div class="cards">{cards}</div></section>'
+    body = f"""
+<section class="hero">
+  <p class="kicker">The Dictionary</p>
+  <h1>Every stitch, <span>both languages</span></h1>
+  <p class="lede">{N_STITCHES} stitches, each with its US term and its UK term side by side, step-by-step
+  instructions, an illustration, yarn and hook notes, and the free patterns that use it. The US/UK split —
+  where a US single crochet is a UK double crochet — is shown on every single page, because it is the
+  number one reason crochet projects come out the wrong size.</p>
+  <label class="fld fld-big finder">Find a stitch
+    <input type="text" data-finder placeholder="e.g. waffle, bobble, sc, treble…" autocomplete="off">
+  </label>
+  <div class="filters">
+    <label class="fld">Difficulty <select data-filter-diff><option value="">All levels</option><option>Beginner</option><option>Easy</option><option>Intermediate</option><option>Advanced</option></select></label>
+    <label class="fld">Family <select data-filter-cat><option value="">All families</option>{''.join(f'<option value="{k}">{esc(n)}</option>' for k, n, _ in CATS)}</select></label>
+  </div>
+  <p class="dict-status" data-finder-status role="status"></p>
+</section>
+{cat_blocks}"""
+    return page("Crochet Stitch Dictionary — US & UK Terms, Step-by-Step | Crochet Library",
+                f"{N_STITCHES} crochet stitches with US and UK terms side by side, step-by-step instructions, illustrations and free patterns — from chain stitch to the bullion stitch.",
+                "/stitches/", body)
+
+
+# ------------------------------------------------------------ pattern pages
+def pattern_page(p):
+    slug = p["slug"]
+    path = f"/patterns/{slug}/"
+    palette = "".join(
+        f'<span class="swatch" style="background:{c}" title="Suggested yarn colour {c}"></span>' for c in p["colours"])
+    mats = "".join(f"<li>{esc(m)}</li>" for m in p["materials"])
+    ins = "".join(f'<div class="step">{esc(s)}</div>' for s in p["instructions"])
+    st_cards = "".join(
+        f'<a class="card" href="/stitches/{s}/"><span class="card-title">{esc(BY_SLUG[s]["us"])}</span>'
+        f'<span class="card-ex">UK: {esc(BY_SLUG[s]["uk"])} · {esc(BY_SLUG[s]["diff"])}</span><span class="card-go">Stitch guide →</span></a>'
+        for s in p["stitches"])
+    sibs = [q for q in PATTERNS if q["ptype"] == p["ptype"] and q["slug"] != slug][:4]
+    rel = "".join(pattern_card(q) for q in sibs)
+    faqs = [
+        (f'Is the {p["name"]} pattern really free?',
+         "Yes — every pattern in Crochet Library is free, complete, and printable from this page. No sign-up, no email gate, no missing second half."),
+        (f'What skill level is the {p["name"]}?',
+         f'It is rated {p["level"]}. Every stitch it uses is linked below to its step-by-step dictionary page, so you can learn as you go.'),
+        (f'Can I sell items I make from this pattern?',
+         "Yes — you may sell finished items you make by hand from Crochet Library patterns. Please do not redistribute the pattern text itself; link to this page instead."),
+    ]
+    title = f'{p["name"]} — Free Crochet Pattern | Crochet Library'
+    desc = (f'Free crochet pattern: {p["name"]} ({p["level"]}, {p["ptype"].lower()}). Full materials, gauge, '
+            f'finished size and row-by-row instructions, written in US terms with UK stitch names linked.')
+    body = f"""
+<section class="hero">
+  <p class="kicker">Free pattern · {esc(p['ptype'])} · {esc(p['level'])}</p>
+  <h1>{esc(p['name'])}</h1>
+  <p class="lede">{esc(p['intro'])}</p>
+  <div class="answer-grid">
+    <div class="answer-cell"><span class="answer-label">Finished size</span><span class="answer-big-sm">{esc(p['size'])}</span><span class="answer-sub">adjust per the instructions</span></div>
+    <div class="answer-cell"><span class="answer-label">Hook</span><span class="answer-big-sm">{esc(p['hook'])}</span><span class="answer-sub">or size needed for gauge</span></div>
+    <div class="answer-cell"><span class="answer-label">Gauge</span><span class="answer-big-sm">{esc(p['gauge'])}</span><span class="answer-sub">check before you start</span></div>
+  </div>
+  <p><strong>Suggested yarn colours:</strong> <span class="palette">{palette}</span></p>
+</section>
+<section>
+  <h2>Materials</h2>
+  <ul class="notes">{mats}</ul>
+  <p class="small">All instructions are in US terms. Every stitch below links to its dictionary page, where the UK name is shown — a US single crochet is a UK double crochet.</p>
+</section>
+<section>
+  <h2>Stitches used</h2>
+  <div class="cards">{st_cards}</div>
+</section>
+<section>
+  <h2>Instructions</h2>
+  <div class="steps steps-1col">{ins}</div>
+</section>
+<section class="safe-box">
+  <h2>Finishing</h2>
+  <p>{esc(p['finishing'])}</p>
+</section>
+<section>
+  <h2>Common questions</h2>
+  {faq_html(faqs)}
+</section>
+<section>
+  <h2>More {esc(p['ptype'].lower())} patterns</h2>
+  <div class="cards">{rel}</div>
+</section>"""
+    return page(title, desc, path, body, faq_ld(faqs) + howto_ld_pattern(p))
+
+
+def howto_ld_pattern(p):
+    data = {"@context": "https://schema.org", "@type": "HowTo",
+            "name": f'How to crochet: {p["name"]}',
+            "description": p["intro"],
+            "step": [{"@type": "HowToStep", "position": i + 1, "text": s}
+                     for i, s in enumerate(p["instructions"])]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
+
+def pattern_card(p):
+    return (f'<a class="card item-card" href="/patterns/{p["slug"]}/" '
+            f'data-search="{esc((p["name"] + " " + p["ptype"] + " " + p["level"]).lower())}" '
+            f'data-diff="{esc(p["level"])}" data-cat="{esc(p["ptype"])}">'
+            f'<span class="card-title">{esc(p["name"])}</span>'
+            f'<span class="card-time">{esc(p["ptype"])} · {esc(p["level"])} · {esc(p["hook"])}</span>'
+            f'<span class="card-ex">{esc(p["intro"])}</span>'
+            f'<span class="card-go">Free pattern →</span></a>')
+
+
+def patterns_index():
+    cards = "".join(pattern_card(p) for p in PATTERNS)
+    body = f"""
+<section class="hero">
+  <p class="kicker">Free Patterns</p>
+  <h1>Free patterns, <span>actually free</span></h1>
+  <p class="lede">{N_PATTERNS} original patterns written for this site — complete on the page, with materials,
+  gauge, finished size and row-by-row instructions. No sign-up, no email gate, no "part 2 in the paid version".
+  Every stitch links to its dictionary page with US and UK names.</p>
+  <label class="fld fld-big finder">Find a pattern
+    <input type="text" data-finder placeholder="e.g. blanket, beanie, baby, tote…" autocomplete="off">
+  </label>
+  <div class="filters">
+    <label class="fld">Level <select data-filter-diff><option value="">All levels</option><option>Beginner</option><option>Easy</option><option>Intermediate</option></select></label>
+    <label class="fld">Project type <select data-filter-cat><option value="">All types</option>{''.join(f'<option>{t}</option>' for t in PATTERN_TYPES)}</select></label>
+  </div>
+  <p class="dict-status" data-finder-status role="status"></p>
+</section>
+<section><div class="cards" data-finder-grid>{cards}</div></section>"""
+    return page("Free Crochet Patterns — Blankets, Baby, Wearables, Home | Crochet Library",
+                f"{N_PATTERNS} free, complete, original crochet patterns: blankets, baby makes, beanies, totes, coasters and an amigurumi bunny — materials, gauge and row-by-row instructions.",
+                "/patterns/", body)
+
+
+# ------------------------------------------------------------ tools pages
+def terms_page():
+    rows = ""
+    for us, ua, uk, ka, slug, note in TERMS:
+        link = f' <a href="/stitches/{slug}/">stitch guide →</a>' if slug else ""
+        rows += (f"<tr><th>{esc(us)}<br><span class='small'>abbr: {esc(ua)}</span></th>"
+                 f"<td><strong>{esc(uk)}</strong><br><span class='small'>abbr: {esc(ka)}</span></td>"
+                 f"<td>{esc(note)}{link}</td></tr>")
+    terms_json = json.dumps([{"us": t[0], "ua": t[1], "uk": t[2], "ka": t[3], "slug": t[4]} for t in TERMS])
+    faqs = [
+        ("Why do US and UK crochet terms differ?",
+         "The names grew up separately in the 19th century. British terms name a stitch by how many loops the finished stitch resembles; American terms were re-standardised later and count differently. The stitches themselves are identical — only the labels moved by one step, which is why every conversion is a shift of exactly one stitch height."),
+        ("How do I know if my pattern is US or UK?",
+         "Look for 'single crochet'. If the pattern uses single crochet (sc), it is US terms — UK patterns never use that name; their shortest everyday stitch is 'double crochet'. Also check spelling of 'fibre/fiber' and whether hook sizes are given in mm only (often UK) or letters (usually US)."),
+        ("What is a UK treble in US terms?",
+         "A UK treble crochet is a US double crochet — yarn over once, work through two loops twice. The converter above covers every standard stitch."),
+    ]
+    body = f"""
+<section class="hero">
+  <p class="kicker">The #1 crochet confusion, fixed</p>
+  <h1>US ↔ UK crochet <span>terms converter</span></h1>
+  <p class="lede">A US single crochet <strong>is</strong> a UK double crochet. A US double crochet is a UK treble.
+  Same stitches, names shifted by one — and the reason a blanket worked from the wrong country's pattern
+  comes out half the expected size. Convert any stitch instantly below, or read the full chart.</p>
+</section>
+<section class="tool" id="converter">
+  <h2>Instant converter</h2>
+  <div class="filters">
+    <label class="fld">I have a <select data-conv-dir><option value="us">US term</option><option value="uk">UK term</option></select></label>
+    <label class="fld">Stitch <select data-conv-term></select></label>
+  </div>
+  <p class="calc-out" data-conv-out>—</p>
+  <p class="small">The rule behind the whole chart: UK names sit one step taller than US names for the same stitch.</p>
+</section>
+<section>
+  <h2>The full conversion chart</h2>
+  <table class="data"><thead><tr><th>US term</th><th>UK term</th><th>Notes</th></tr></thead>
+  <tbody>{rows}</tbody></table>
+  <p class="small">Equivalents follow the Craft Yarn Council standards, checked {CHECKED}. Every stitch page in the <a href="/stitches/">dictionary</a> shows both names.</p>
+</section>
+<section>
+  <h2>Common questions</h2>
+  {faq_html(faqs)}
+</section>
+<script type="application/json" id="terms-data">{terms_json}</script>"""
+    return page("US to UK Crochet Terms Converter & Chart | Crochet Library",
+                "Convert crochet terms instantly: US single crochet = UK double crochet, US double crochet = UK treble, US half double = UK half treble. Full chart with abbreviations.",
+                "/us-uk-terms/", body, faq_ld(faqs))
+
+
+def abbreviations_page():
+    rows = "".join(f"<tr><th>{esc(a)}</th><td>{esc(u)}</td><td>{esc(k)}</td></tr>" for a, u, k in GLOSSARY)
+    body = f"""
+<section class="hero">
+  <p class="kicker">Reference</p>
+  <h1>Crochet <span>abbreviations</span> glossary</h1>
+  <p class="lede">Every abbreviation used in this library — and the ones that change meaning across the
+  Atlantic, flagged in the UK column. Filter the table as you type.</p>
+  <label class="fld fld-big finder">Filter abbreviations
+    <input type="text" data-glossary-filter placeholder="e.g. dc, tog, BLO…" autocomplete="off">
+  </label>
+</section>
+<section>
+  <table class="data" data-glossary><thead><tr><th>Abbreviation</th><th>US meaning</th><th>UK meaning / note</th></tr></thead>
+  <tbody>{rows}</tbody></table>
+  <p class="small">The dangerous three: <strong>sc</strong>, <strong>dc</strong> and <strong>tr</strong> all shift by one stitch between systems — see the <a href="/us-uk-terms/">converter</a>.</p>
+</section>"""
+    return page("Crochet Abbreviations Glossary — US & UK Meanings | Crochet Library",
+                "Every common crochet abbreviation with its US meaning and its UK meaning — including sc, dc and tr, which change meaning between US and UK patterns.",
+                "/abbreviations/", body)
+
+
+def hooks_page():
+    rows = "".join(f"<tr><th>{mm} mm</th><td>{esc(us)}</td><td>{esc(uk)}</td></tr>" for mm, us, uk in HOOKS)
+    faqs = [
+        ("Which hook size is a US H-8 in mm?",
+         "A US H-8 hook is 5.00 mm (old UK size 6). Millimetres are the only exact measurement — US letter sizes vary slightly between brands, so when a pattern gives mm, trust the mm."),
+        ("Are UK hook sizes still used?",
+         "Old UK (imperial) sizes survive in vintage patterns and second-hand hooks. Modern UK patterns give millimetres, like the rest of the world. This chart converts all three systems."),
+        ("My hook has no size printed — how can I tell?",
+         "Measure the shaft diameter with a ruler or a knitting needle gauge: the shaft (not the head) in millimetres IS the hook size."),
+    ]
+    body = f"""
+<section class="hero">
+  <p class="kicker">Reference</p>
+  <h1>Crochet hook <span>size conversion</span> chart</h1>
+  <p class="lede">Millimetres, US letter sizes and old UK numbers for every standard hook. Millimetres are
+  exact; the letter and old-UK columns are the conventional equivalents printed by manufacturers.</p>
+</section>
+<section>
+  <table class="data"><thead><tr><th>Metric</th><th>US size</th><th>Old UK size</th></tr></thead>
+  <tbody>{rows}</tbody></table>
+  <p class="small">Steel hooks for thread crochet use a different numbering (higher number = finer hook) and are not covered by this chart.</p>
+</section>
+<section>
+  <h2>Common questions</h2>
+  {faq_html(faqs)}
+</section>"""
+    return page("Crochet Hook Size Conversion Chart — mm, US & UK | Crochet Library",
+                "Convert crochet hook sizes: 5.00 mm = US H-8 = UK 6; 4.00 mm = US G-6; 6.00 mm = US J-10. The full standard chart in mm, US letters and old UK numbers.",
+                "/hook-sizes/", body, faq_ld(faqs))
+
+
+def yarn_page():
+    rows = "".join(
+        f"<tr><th>{n} — {esc(name)}</th><td>{esc(aka)}</td><td>{esc(hooks)}</td><td>{esc(uses)}</td></tr>"
+        for n, name, aka, hooks, uses in YARN_WEIGHTS)
+    body = f"""
+<section class="hero">
+  <p class="kicker">Reference</p>
+  <h1>Yarn weight <span>chart</span></h1>
+  <p class="lede">The standard yarn weight system (0–7) used on modern labels, with the names you will meet
+  in patterns — DK is weight 3, worsted is weight 4, chunky is weight 5 — and the hook sizes that suit each.</p>
+</section>
+<section>
+  <table class="data"><thead><tr><th>Weight</th><th>Also called</th><th>Hook range</th><th>Typical uses</th></tr></thead>
+  <tbody>{rows}</tbody></table>
+  <p class="small">System: the Craft Yarn Council standard yarn weight system. When substituting yarn, match the weight number first, then check your gauge with a swatch.</p>
+</section>"""
+    return page("Yarn Weight Chart — DK, Worsted, Chunky Explained | Crochet Library",
+                "The standard yarn weight chart 0–7: lace, super fine, fine, light (DK), medium (worsted/aran), bulky (chunky), super bulky and jumbo — with hook ranges and uses.",
+                "/yarn-weights/", body)
+
+
+def learn_page():
+    items = ""
+    for i, (slug, why) in enumerate(LEARN_PATH):
+        st = BY_SLUG[slug]
+        items += (f'<div class="step learn-step"><strong>Step {i + 1} — <a href="/stitches/{slug}/">{esc(st["us"])}</a></strong>'
+                  f'<span class="small">UK: {esc(st["uk"])} · {esc(st["diff"])}</span><p>{esc(why)}</p></div>')
+    body = f"""
+<section class="hero">
+  <p class="kicker">Start Here</p>
+  <h1>Learn crochet <span>in order</span></h1>
+  <p class="lede">Twelve steps, each one using only the steps before it. No random jumping between videos,
+  no stitch that assumes three others. Finish step 8 and you can make the blanket; finish step 12 and the
+  whole dictionary is yours.</p>
+</section>
+<section><div class="steps steps-1col">{items}</div></section>
+<section class="safe-box">
+  <h2>What you need to start</h2>
+  <p>One ball of smooth, light-coloured worsted or DK yarn (not black, not fluffy — you need to see your
+  stitches) and the hook size on its label, usually 5 mm (US H-8). That is the entire shopping list.
+  Yarn weights are explained in the <a href="/yarn-weights/">yarn weight chart</a>.</p>
+</section>"""
+    return page("Learn Crochet in Order — A 12-Step Beginner Path | Crochet Library",
+                "Learn crochet step by step in the right order: chain, single crochet, half double, double, magic ring, granny square — a 12-step path from first loop to texture stitches.",
+                "/learn/", body)
+
+
+# ------------------------------------------------------------ home / about / privacy / 404
+HOME_FAQS = [
+    ("What is the difference between US and UK crochet terms?",
+     "Only the names. A US single crochet is worked exactly like a UK double crochet; a US double crochet is a UK treble. The names shift by one stitch height between the two systems. Every page in this library shows both names side by side, and the converter covers the whole chart."),
+    ("Are the patterns really free?",
+     "Yes. Every pattern is complete on its page — materials, gauge, sizes and row-by-row instructions — with no sign-up and no paid second half. The site is supported by the ads in the marked slots."),
+    ("I am a complete beginner. Where do I start?",
+     "With the Learn in Order path: chain stitch first, then single crochet, half double and double. One ball of light-coloured yarn and a 5 mm (US H-8) hook is all you need."),
+    ("Can I sell what I make from these patterns?",
+     "Yes, finished items you make by hand may be sold. Please link back to the pattern page rather than copying the pattern text."),
+]
+
+POPULAR_STITCHES = ["double-crochet", "granny-square", "magic-ring", "waffle-stitch", "bobble-stitch", "moss-stitch"]
+POPULAR_PATTERNS = ["granny-square-blanket", "ribbed-beanie", "amigurumi-bunny", "moss-stitch-dishcloth"]
+
+
+def home_page():
+    pop_st = "".join(stitch_card(BY_SLUG[s]) for s in POPULAR_STITCHES)
+    pop_pa = "".join(pattern_card(PBY_SLUG[s]) for s in POPULAR_PATTERNS)
+    cat_cards = "".join(
+        f'<a class="card" href="/stitches/"><span class="card-title">{esc(n)}</span>'
+        f'<span class="card-ex">{esc(b)}</span><span class="card-go">{len([s for s in ALL_STITCHES if s["cat"] == k])} stitches →</span></a>'
+        for k, n, b in CATS)
+    body = f"""
+<section class="hero">
+  <p class="kicker">Free · No sign-up · US &amp; UK terms on every page</p>
+  <h1>Every stitch. <span>Both languages.</span></h1>
+  <p class="lede">A stitch dictionary of {N_STITCHES} stitches — each with its US term <em>and</em> its UK term,
+  step-by-step instructions and an illustration — plus {N_PATTERNS} free original patterns. Built because
+  "US single crochet = UK double crochet" has ruined more blankets than bad yarn ever will.</p>
+  <p><a class="btn" href="/learn/">Start learning — step 1</a> <a class="btn ghost" href="/us-uk-terms/">Convert a term</a></p>
+</section>
+<section>
+  <h2>Most-loved stitches</h2>
+  <div class="cards">{pop_st}</div>
+</section>
+<section>
+  <h2>Start with a pattern</h2>
+  <div class="cards">{pop_pa}</div>
+</section>
+<section>
+  <h2>Browse the dictionary</h2>
+  <div class="cards">{cat_cards}</div>
+</section>
+<section>
+  <h2>The reference shelf</h2>
+  <div class="cards">
+    <a class="card" href="/us-uk-terms/"><span class="card-title">US ↔ UK Terms Converter</span><span class="card-ex">The full conversion chart plus an instant converter.</span><span class="card-go">Convert →</span></a>
+    <a class="card" href="/hook-sizes/"><span class="card-title">Hook Size Chart</span><span class="card-ex">Millimetres, US letters and old UK numbers, converted.</span><span class="card-go">Convert →</span></a>
+    <a class="card" href="/yarn-weights/"><span class="card-title">Yarn Weight Chart</span><span class="card-ex">DK, worsted, chunky — what the numbers 0–7 actually mean.</span><span class="card-go">Read →</span></a>
+    <a class="card" href="/abbreviations/"><span class="card-title">Abbreviations Glossary</span><span class="card-ex">Every abbreviation, with the ones that change meaning across the Atlantic flagged.</span><span class="card-go">Look up →</span></a>
+  </div>
+</section>
+<section>
+  <h2>Questions, answered honestly</h2>
+  {faq_html(HOME_FAQS)}
+</section>"""
+    return page("Crochet Library — Stitch Dictionary (US & UK Terms) & Free Patterns",
+                f"{N_STITCHES} crochet stitches with US and UK terms side by side and step-by-step instructions, plus {N_PATTERNS} free original patterns, a US↔UK converter, hook-size and yarn-weight charts.",
+                "/", body, faq_ld(HOME_FAQS))
+
+
+def about_page():
+    body = f"""
+<section class="hero"><h1>About <span>Crochet Library</span></h1></section>
+<section>
+<p>Crochet Library exists because of a naming accident. In the 19th century, British and American publishers
+standardised crochet terms differently, and the two systems have confused crocheters ever since: a US
+<strong>single crochet</strong> is a UK <strong>double crochet</strong>; a US <strong>double crochet</strong> is a UK
+<strong>treble</strong>. Work a pattern in the wrong system and every stitch comes out one step too tall.
+This site puts both names on every page, always, so the confusion has nowhere to live.</p>
+<h2>How the content is made</h2>
+<ul class="notes">
+<li><strong>Terminology</strong> — follows the Craft Yarn Council's published US/UK equivalents, checked {CHECKED}.</li>
+<li><strong>Stitch instructions</strong> — written for this site and checked against standard stitch references; the written steps are the authority on every page.</li>
+<li><strong>Illustrations</strong> — generated for this site and labelled as illustrations. They show a stitch's texture and working direction; the numbered written steps and (for the core stitches) the standard chart symbol show the exact hand movements.</li>
+<li><strong>Patterns</strong> — all {N_PATTERNS} launch patterns are original to Crochet Library, with materials, gauge and finished sizes stated on the page. You may sell finished items you make from them.</li>
+<li><strong>Charts</strong> — hook sizes use the standard published conversions (millimetres are exact; US letters and old UK numbers are the conventional equivalents). Yarn weights use the Craft Yarn Council 0–7 system.</li>
+</ul>
+<h2>The rule of the site</h2>
+<p>Both names, every time. If a page on this site ever shows a stitch with only one country's term,
+that is a bug — the whole point is that the pair travels together.</p>
+<p class="small">Facts checked {CHECKED}.</p>
+</section>"""
+    return page("About Crochet Library — US & UK Terms, Honest Illustrations",
+                "Why Crochet Library shows US and UK crochet terms on every page, how its stitch instructions, illustrations, patterns and charts are made and checked.",
+                "/about/", body)
+
+
+def privacy_page():
+    body = """
+<section class="hero"><h1>Privacy</h1></section>
+<section>
+<p>The tools on Crochet Library — the term converter, the dictionary filters and the glossary search — run
+entirely in your browser. Nothing you type is sent to a server, logged, or shared. There is no account
+and we ask for no personal details. This site shows ads served by Adsterra; ad partners may use cookies
+to show and measure ads.</p>
+</section>"""
+    return page("Privacy — Crochet Library",
+                "Crochet Library's tools run in your browser. Nothing you type is sent anywhere, and there is no account.",
+                "/privacy/", body)
+
+
+def not_found():
+    return head("Page not found — Crochet Library", "That page is not here.", "/404.html", noindex=True) + """
+<section class="hero"><h1>404 — <span>that stitch got dropped</span></h1>
+<p class="lede">The page does not exist, but the stitch or pattern you want probably does:</p>
+<p><a class="btn" href="/stitches/">Browse the stitch dictionary</a> <a class="btn ghost" href="/patterns/">Free patterns</a></p></section>""" + foot()
+
+
+PAGES = {}
+PAGES["index.html"] = home_page()
+PAGES["stitches/index.html"] = stitches_index()
+for _st in ALL_STITCHES:
+    PAGES[f'stitches/{_st["slug"]}/index.html'] = stitch_page(_st)
+PAGES["patterns/index.html"] = patterns_index()
+for _p in PATTERNS:
+    PAGES[f'patterns/{_p["slug"]}/index.html'] = pattern_page(_p)
+PAGES["us-uk-terms/index.html"] = terms_page()
+PAGES["abbreviations/index.html"] = abbreviations_page()
+PAGES["hook-sizes/index.html"] = hooks_page()
+PAGES["yarn-weights/index.html"] = yarn_page()
+PAGES["learn/index.html"] = learn_page()
+PAGES["about/index.html"] = about_page()
+PAGES["privacy/index.html"] = privacy_page()
+PAGES["404.html"] = not_found()
+
+
+def build():
+    import re
+    _titles = {}
+    for _rel, _h in PAGES.items():
+        _m = re.search(r"<title>(.*?)</title>", _h)
+        _titles[_rel] = _m.group(1) if _m else _rel
+    _order = [_r for _r in PAGES if _r not in ("index.html", "404.html")]
+    for rel, html in PAGES.items():
+        if rel not in ("index.html", "404.html") and "Related pages" not in html:
+            _idx = _order.index(rel)
+            _picks = [_order[(_idx + _k) % len(_order)] for _k in range(1, len(_order))][:5]
+            _links = "".join(
+                f'<li><a href="/{_pp.replace("index.html", "")}">{_titles[_pp].split(" — ")[0].split(" | ")[0]}</a></li>'
+                for _pp in _picks)
+            _block = f'<section><h2>Related pages</h2><ul class="notes">{_links}</ul></section>\n'
+            html = html.replace('<div class="ad-slot" data-slot="page-bottom"></div>',
+                                _block + '<div class="ad-slot" data-slot="page-bottom"></div>', 1)
+        path = os.path.join(ROOT, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html)
+    urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm += [f"<url><loc>{u}</loc></url>" for u in sorted(urls)]
+    sm.append("</urlset>")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write("\n".join(sm) + "\n")
+    with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+    with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w", encoding="utf-8") as f:
+        f.write(INDEXNOW_KEY + "\n")
+    manifest = {"name": "Crochet Library", "short_name": "CrochetLib", "start_url": "/",
+                "display": "standalone", "background_color": "#ffffff", "theme_color": "#880E4F",
+                "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                          {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+    with open(os.path.join(ROOT, "site.webmanifest"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=1)
+    imgs = sum(1 for s in ALL_STITCHES if img_exists(s["slug"]))
+    print(f"Crochet Library built: {len(PAGES)} pages (incl. 404), {N_STITCHES} stitches ({imgs} illustrated), {N_PATTERNS} patterns")
+
+
+if __name__ == "__main__":
+    build()
