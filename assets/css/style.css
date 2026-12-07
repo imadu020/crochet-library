@@ -170,3 +170,20 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   .pb-count{font-size:2.7rem}
   .pb-count-box{min-width:110px}
 }
+
+/* ---- pattern generator + gauge calculator (Beyond Winners Wave A) ---- */
+.pb-current{border:1.5px solid var(--line);border-left:8px solid var(--accent);border-radius:12px;
+  padding:14px 18px;margin:14px 0;background:var(--soft);font-size:1.02rem}
+.pb-current[hidden]{display:none}
+.pattern-card{border:2px solid var(--accent);border-radius:16px;padding:22px;margin:20px 0;background:#fff}
+.pattern-card .pg-title{margin-top:.1em;color:var(--accent-dark)}
+.pattern-card h4{margin:1.1em 0 .4em;color:var(--accent-dark)}
+.pattern-card ol{margin:.4em 0;padding-left:1.4em}
+.pattern-card ol li{margin:.35em 0}
+.pg-line{margin:.6em 0}
+@media print{
+  body *{visibility:hidden}
+  .pattern-card,.pattern-card *{visibility:visible}
+  .pattern-card{position:absolute;left:0;top:0;width:100%;border:none;border-radius:0;margin:0;padding:0}
+  .pattern-card .pb-actions{display:none}
+}

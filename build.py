@@ -279,6 +279,7 @@ def stitch_reminder(st):
 def stitch_data_json():
     data = [{"slug": s["slug"], "us": s["us"], "uk": s["uk"],
              "abbr_us": s["abbr_us"], "abbr_uk": s["abbr_uk"], "diff": s["diff"],
+             "steps": s["steps"],
              "reminder": stitch_reminder(s), "good_for": s["good_for"],
              "url": f'/stitches/{s["slug"]}/'} for s in ALL_STITCHES]
     return json.dumps(data)
@@ -297,6 +298,10 @@ BUILDER_FAQS = [
      "On this device only, in your browser's local storage. They are not uploaded anywhere and there is no account to sign into — which also means they will not follow you to another phone or computer, and clearing your browser data deletes them."),
     ("Does the counter remember where I stopped?",
      "Yes. Every tap is saved on this device as you go, so you can close the page, come back tomorrow, and the counter — and every project under My Projects — is exactly where you left it."),
+    ("How does the Pattern Generator work?",
+     "Pick a stitch and a number of rows (and optionally a second stitch for alternating bands of 2 rows) and the generator assembles a complete written pattern. Every instruction line is quoted verbatim from that stitch's own published step-by-step guide in this library — the generator invents nothing. You can count the pattern row by row with the counter, save it as a project, or print the pattern card."),
+    ("How accurate is the gauge & yardage calculator?",
+     "It is an estimate, and the page says so: it assumes each stitch uses about three times its own width in yarn, which is a common rule of thumb. Your tension, the stitch pattern and the yarn itself all change how much yarn a project actually uses, so buy a little more than the estimate."),
 ]
 
 
@@ -331,6 +336,7 @@ def builder_page():
   </div>
   <div class="pb-progress"><div class="pb-bar" data-pb-bar></div></div>
   <p class="calc-out" data-pb-progress-text></p>
+  <div class="pb-current" data-pb-current hidden></div>
   <p>
     <button type="button" class="btn" data-pb-save>Save project</button>
     <button type="button" class="btn ghost" data-pb-reset>Reset counter</button>
@@ -340,6 +346,59 @@ def builder_page():
   they do not sync to other devices, and clearing your browser data deletes them. No account, nothing uploaded.</p>
 </section>
 <div class="ad-slot" data-slot="builder-after-counter"></div>
+<section class="tool generator" id="pattern-generator" data-generator>
+  <h2>Pattern Generator — make a pattern from any stitch</h2>
+  <p>Pick a stitch and how many rows you want, and the generator assembles a complete written
+  pattern for you: a foundation row, then row-by-row instructions. Every instruction line is quoted
+  <strong>verbatim from that stitch's own published step-by-step guide</strong> in this library — the
+  generator invents nothing. Add a second stitch and the pattern alternates between the two in
+  bands of 2 rows. Then count it with the row counter above (it shows the current row's instruction
+  as you go), save it as a project, or print the pattern card.</p>
+  <div class="filters">
+    <label class="fld">Stitch
+      <select data-pg-stitch>{stitch_options("double-crochet")}</select>
+    </label>
+    <label class="fld">Second stitch for alternating bands (optional)
+      <select data-pg-stitch2><option value="">None — one stitch throughout</option>{stitch_options()}</select>
+    </label>
+    <label class="fld">Rows
+      <input type="number" data-pg-rows min="1" max="500" step="1" inputmode="numeric" value="20">
+    </label>
+  </div>
+  <p><button type="button" class="btn" data-pg-make>Generate pattern</button></p>
+  <p class="small" data-pg-status role="status"></p>
+  <div data-pg-out></div>
+</section>
+<section class="tool gauge-calc" id="gauge-calculator" data-gauge>
+  <h2>Gauge &amp; yardage calculator</h2>
+  <p>Work a swatch, count it, and this calculator turns your own numbers into the size of the job:
+  how many stitches per row, how many rows, and roughly how much yarn. Pure arithmetic on the
+  numbers you type — nothing is looked up or guessed about your project.</p>
+  <div class="filters">
+    <label class="fld">Swatch: stitches per 10 cm
+      <input type="number" data-gc-sts min="0" step="any" inputmode="decimal" placeholder="e.g. 20">
+    </label>
+    <label class="fld">Swatch: rows per 10 cm
+      <input type="number" data-gc-rows min="0" step="any" inputmode="decimal" placeholder="e.g. 24">
+    </label>
+    <label class="fld">Finished width (cm)
+      <input type="number" data-gc-width min="0" step="any" inputmode="decimal" placeholder="e.g. 50">
+    </label>
+    <label class="fld">Finished length (cm)
+      <input type="number" data-gc-length min="0" step="any" inputmode="decimal" placeholder="e.g. 60">
+    </label>
+    <label class="fld">One ball of your yarn (metres of yarn per ball)
+      <input type="number" data-gc-ball min="0" step="any" inputmode="decimal" placeholder="e.g. 200">
+    </label>
+  </div>
+  <p><button type="button" class="btn" data-gc-calc>Calculate</button></p>
+  <p class="calc-out" data-gc-out></p>
+  <p class="small"><strong>Assumptions, stated plainly:</strong> stitches per row and total rows are
+  your swatch counts scaled to your finished size, rounded to whole stitches and rows. The yarn
+  estimate assumes each stitch uses about 3 times its own width in yarn — a common rule of thumb.
+  <strong>It is an estimate, not a promise:</strong> it varies with your tension, the stitch pattern
+  and the yarn itself, so buy a little more than the estimate and keep the dye lot the same.</p>
+</section>
 <section>
   <h2>My Projects</h2>
   <p class="small">Saved on this device only. Tap “Resume counting” to pick a project up exactly where you left it.</p>
@@ -781,6 +840,15 @@ def home_page():
     </div>
     <p><button type="button" class="btn" data-builder-start>Start counting →</button></p>
     <p class="small">Free · No sign-up · Projects are saved on this device only — they do not sync between devices.</p>
+  </div>
+  <div class="tool builder-teaser">
+    <h2>Make a pattern from any stitch</h2>
+    <p>The <a href="/pattern-builder/#pattern-generator">Pattern Generator</a> turns any stitch in the
+    library into a complete written pattern — foundation row plus row-by-row instructions quoted
+    verbatim from the stitch's own guide, with an optional second stitch for alternating bands.
+    Count it row by row, save it as a project, print the pattern card — and check your yarn with
+    the <a href="/pattern-builder/#gauge-calculator">gauge &amp; yardage calculator</a> on the same page.</p>
+    <p><a class="btn" href="/pattern-builder/#pattern-generator">Make a pattern →</a></p>
   </div>
 </section>
 <section>
