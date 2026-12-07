@@ -67,6 +67,9 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
@@ -405,7 +408,8 @@ def builder_page():
   <p data-pb-empty>No saved projects yet — set up the counter above and press “Save project”.</p>
   <div class="cards" data-pb-list></div>
 </section>
-<section>
+<section class="band">
+  <p class="eyebrow">Questions</p>
   <h2>Common questions</h2>
   {faq_html(BUILDER_FAQS)}
 </section>
@@ -501,9 +505,14 @@ def stitch_page(st):
 
 
 def stitch_card(st):
+    media = ""
+    if img_exists(st["slug"]):
+        media = (f'<span class="card-media"><img src="/assets/img/stitches/{st["slug"]}.jpg" '
+                 f'alt="Illustration of the {esc(st["us"])} crochet stitch" loading="lazy"></span>')
     return (f'<a class="card item-card" href="/stitches/{st["slug"]}/" '
             f'data-search="{esc((st["us"] + " " + st["uk"] + " " + st["abbr_us"] + " " + st["abbr_uk"]).lower())}" '
             f'data-diff="{esc(st["diff"])}" data-cat="{esc(st["cat"])}">'
+            f'{media}'
             f'<span class="card-title">{esc(st["us"])}</span>'
             f'<span class="card-time">UK: {esc(st["uk"])} · {esc(st["abbr_us"])}</span>'
             f'<span class="card-ex">{esc(st["blurb"])}</span>'
@@ -614,9 +623,16 @@ def howto_ld_pattern(p):
 
 
 def pattern_card(p):
+    media = ""
+    for s in p["stitches"]:
+        if img_exists(s):
+            media = (f'<span class="card-media"><img src="/assets/img/stitches/{s}.jpg" '
+                     f'alt="Illustration of the {esc(BY_SLUG[s]["us"])} stitch used in this pattern" loading="lazy"></span>')
+            break
     return (f'<a class="card item-card" href="/patterns/{p["slug"]}/" '
             f'data-search="{esc((p["name"] + " " + p["ptype"] + " " + p["level"]).lower())}" '
             f'data-diff="{esc(p["level"])}" data-cat="{esc(p["ptype"])}">'
+            f'{media}'
             f'<span class="card-title">{esc(p["name"])}</span>'
             f'<span class="card-time">{esc(p["ptype"])} · {esc(p["level"])} · {esc(p["hook"])}</span>'
             f'<span class="card-ex">{esc(p["intro"])}</span>'
@@ -820,16 +836,41 @@ def home_page():
         f'<a class="card" href="/stitches/"><span class="card-title">{esc(n)}</span>'
         f'<span class="card-ex">{esc(b)}</span><span class="card-go">{len([s for s in ALL_STITCHES if s["cat"] == k])} stitches →</span></a>'
         for k, n, b in CATS)
+    panel_figs = "".join(
+        f'<figure><a href="/stitches/{s}/"><img src="/assets/img/stitches/{s}.jpg" '
+        f'alt="Illustration of the {esc(BY_SLUG[s]["us"])} crochet stitch" loading="lazy">'
+        f'<figcaption><strong>{esc(BY_SLUG[s]["us"])}</strong>'
+        f'<span>UK: {esc(BY_SLUG[s]["uk"])} · {esc(BY_SLUG[s]["diff"])}</span></figcaption></a></figure>'
+        for s in POPULAR_STITCHES if img_exists(s))
     body = f"""
-<section class="hero">
+<section class="hero hero-deep">
   <p class="kicker">Free · No sign-up · US &amp; UK terms on every page</p>
-  <h1>Every stitch. <span>Both languages.</span></h1>
+  <h1>Make a pattern from <span>any stitch</span>.</h1>
   <p class="lede">A stitch dictionary of {N_STITCHES} stitches — each with its US term <em>and</em> its UK term,
   step-by-step instructions and an illustration — plus {N_PATTERNS} free original patterns. Built because
   "US single crochet = UK double crochet" has ruined more blankets than bad yarn ever will.</p>
-  <p><a class="btn" href="/learn/">Start learning — step 1</a> <a class="btn ghost" href="/us-uk-terms/">Convert a term</a></p>
+  <p><a class="btn on-deep" href="/pattern-builder/#pattern-generator">Make a pattern →</a> <a class="btn ghost" href="/learn/">Start learning — step 1</a></p>
+  <div class="proof">
+    <div class="stat"><b>{N_STITCHES}</b><span>stitches, each one illustrated</span></div>
+    <div class="stat"><b>{N_PATTERNS}</b><span>free original patterns, complete on the page</span></div>
+    <div class="stat"><b>US · UK</b><span>both term systems, side by side on every page</span></div>
+    <div class="stat"><b>12</b><span>steps in the learn-in-order beginner path</span></div>
+  </div>
+  <div class="hero-panel">
+    <h2>The stitches, illustrated</h2>
+    <div class="panel-grid">{panel_figs}</div>
+    <div class="panel-foot">
+      <a class="btn" href="/stitches/">Find a stitch →</a>
+      <a class="btn ghost" href="/learn/">Learn in order — the beginner path</a>
+      <a href="/us-uk-terms/">Convert a US ↔ UK term</a>
+    </div>
+  </div>
+</section>
+<section class="after-panel">
+  <p class="eyebrow">01 · Make</p>
+  <h2>Two ways to start a project.</h2>
   <div class="tool builder-teaser" data-builder-picker>
-    <h2>Start a project — pick a stitch, start counting</h2>
+    <h3>Start a project — pick a stitch, start counting</h3>
     <p>The free <a href="/pattern-builder/">Pattern Builder</a> turns any stitch into a project: a big
     tap-friendly row counter, the stitch's own row-repeat reminder, an optional target with progress %,
     and projects you can resume any time.</p>
@@ -842,7 +883,7 @@ def home_page():
     <p class="small">Free · No sign-up · Projects are saved on this device only — they do not sync between devices.</p>
   </div>
   <div class="tool builder-teaser">
-    <h2>Make a pattern from any stitch</h2>
+    <h3>Generate the pattern itself</h3>
     <p>The <a href="/pattern-builder/#pattern-generator">Pattern Generator</a> turns any stitch in the
     library into a complete written pattern — foundation row plus row-by-row instructions quoted
     verbatim from the stitch's own guide, with an optional second stitch for alternating bands.
@@ -851,20 +892,24 @@ def home_page():
     <p><a class="btn" href="/pattern-builder/#pattern-generator">Make a pattern →</a></p>
   </div>
 </section>
-<section>
-  <h2>Most-loved stitches</h2>
+<section class="band">
+  <p class="eyebrow">02 · The Dictionary</p>
+  <h2>Most-loved stitches.</h2>
   <div class="cards">{pop_st}</div>
 </section>
 <section>
-  <h2>Start with a pattern</h2>
+  <p class="eyebrow">03 · Free Patterns</p>
+  <h2>Start with a pattern.</h2>
   <div class="cards">{pop_pa}</div>
 </section>
-<section>
-  <h2>Browse the dictionary</h2>
+<section class="band">
+  <p class="eyebrow">04 · Browse</p>
+  <h2>Browse the dictionary.</h2>
   <div class="cards">{cat_cards}</div>
 </section>
 <section>
-  <h2>The reference shelf</h2>
+  <p class="eyebrow">05 · Reference</p>
+  <h2>The reference shelf.</h2>
   <div class="cards">
     <a class="card" href="/us-uk-terms/"><span class="card-title">US ↔ UK Terms Converter</span><span class="card-ex">The full conversion chart plus an instant converter.</span><span class="card-go">Convert →</span></a>
     <a class="card" href="/hook-sizes/"><span class="card-title">Hook Size Chart</span><span class="card-ex">Millimetres, US letters and old UK numbers, converted.</span><span class="card-go">Convert →</span></a>
@@ -872,9 +917,18 @@ def home_page():
     <a class="card" href="/abbreviations/"><span class="card-title">Abbreviations Glossary</span><span class="card-ex">Every abbreviation, with the ones that change meaning across the Atlantic flagged.</span><span class="card-go">Look up →</span></a>
   </div>
 </section>
-<section>
-  <h2>Questions, answered honestly</h2>
+<section class="band">
+  <p class="eyebrow">06 · Honest Answers</p>
+  <h2>Questions, answered honestly.</h2>
   {faq_html(HOME_FAQS)}
+</section>
+<section class="closing">
+  <p class="eyebrow">Crochet Library</p>
+  <h2>Both names, every stitch, every time.</h2>
+  <p>Make a pattern from any stitch, count it row by row, and never lose a project to the US/UK
+  name shift again — every page shows both terms, side by side.</p>
+  <p><a class="btn on-deep" href="/stitches/">Browse the stitch dictionary</a></p>
+  <p class="fine">Free forever · No sign-up · Every pattern is original to Crochet Library, and finished items you make from them may be sold.</p>
 </section>"""
     return page("Crochet Library — Stitch Dictionary (US & UK Terms) & Free Patterns",
                 f"{N_STITCHES} crochet stitches with US and UK terms side by side and step-by-step instructions, plus {N_PATTERNS} free original patterns, a US↔UK converter, hook-size and yarn-weight charts.",
