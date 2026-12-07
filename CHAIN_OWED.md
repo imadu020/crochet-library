@@ -20,10 +20,14 @@ illustrations present).
 5. **Bing** — add + verify (msvalidate meta already in every head), submit sitemap.
 6. **GA4** — create a property in account "Imad's Websites" (417567704),
    then add the gtag block to `head()` in build.py (marked in code), rebuild, push.
-7. **Adsterra** — register the site (adult OFF; Native + 300×250 + 728×90 +
-   Smartlink; NO popunder/social bar), paste invoke keys into
-   `assets/js/ads.js` + the labelled footer Smartlink in build.py `foot()`,
-   rebuild, push.
+7. **Adsterra** — register the site (adult OFF; NO popunder/social bar),
+   paste invoke keys into `assets/js/ads.js` + the labelled footer Smartlink
+   in build.py `foot()`, rebuild, push. Units owed (slot structure for all
+   of these is already in the pages; every slot is an EMPTY placeholder
+   until its key is pasted in): 728×90 (page-top), 300×250 + Native
+   (page-bottom), 300×250 in-content ×3 (stitch-after-steps on stitch
+   pages, pattern-after-instructions on pattern pages,
+   builder-after-counter on the Pattern Builder), and the Smartlink key.
 8. **WebMint hub card** — add Crochet Library to webmintpk.pages.dev (colour
    #880E4F) and bump the hub service worker version.
 9. **Sibling directories** — sibling sites add Crochet Library to their fleet

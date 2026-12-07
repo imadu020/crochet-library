@@ -339,6 +339,7 @@ def builder_page():
   <p class="small">Honest limitation: projects are saved on this device only (browser local storage) —
   they do not sync to other devices, and clearing your browser data deletes them. No account, nothing uploaded.</p>
 </section>
+<div class="ad-slot" data-slot="builder-after-counter"></div>
 <section>
   <h2>My Projects</h2>
   <p class="small">Saved on this device only. Tap “Resume counting” to pick a project up exactly where you left it.</p>
@@ -422,6 +423,7 @@ def stitch_page(st):
   <h2>Step by step (US terms)</h2>
   <div class="steps">{steps_html}</div>
 </section>
+<div class="ad-slot" data-slot="stitch-after-steps"></div>
 <section class="safe-box">
   <h2>Yarn &amp; hook notes</h2>
   <p>{esc(st['yarn'])}</p>
@@ -527,6 +529,7 @@ def pattern_page(p):
   <h2>Instructions</h2>
   <div class="steps steps-1col">{ins}</div>
 </section>
+<div class="ad-slot" data-slot="pattern-after-instructions"></div>
 <section class="safe-box">
   <h2>Finishing</h2>
   <p>{esc(p['finishing'])}</p>
