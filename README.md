@@ -69,4 +69,8 @@ crochet; every page of this site shows both names side by side.
 - Assets: `python3 tools/gen_assets.py` regenerates og.png + favicons (PIL;
   the icon is a drawn yarn ball).
 
-Launch-chain steps still owed: see `CHAIN_OWED.md`.
+Live at https://crochet-library.pages.dev (verified 11 Dec 2026). Deep review
+11 Dec: see `REVIEW_11DEC.md` — whole-pattern US↔UK converter added, print
+stylesheet fixed (was blank), glossary + 10 pattern-arithmetic faults fixed,
+SEO titles/descriptions brought to 72/72 in range. Adsterra slots remain empty
+pending this site's own keys (see `CHAIN_OWED.md`).

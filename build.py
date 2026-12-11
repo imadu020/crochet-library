@@ -22,7 +22,7 @@ CAT_BLURB = {k: b for k, _, b in CATS}
 
 BASE = "https://crochet-library.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CHECKED = "7 December 2026"
+CHECKED = "11 December 2026"
 INDEXNOW_KEY = "02194c792292ea9b2975feefd70de952"
 BRAND = "Crochet Library"
 N_STITCHES = len(ALL_STITCHES)
@@ -36,6 +36,46 @@ NAV = [("Stitch Dictionary", "/stitches/"), ("Free Patterns", "/patterns/"),
 
 def img_exists(slug):
     return os.path.exists(os.path.join(ROOT, "assets", "img", "stitches", slug + ".jpg"))
+
+
+def img_dims(slug):
+    """(width, height) of a stitch JPEG from its SOF marker — stdlib only."""
+    try:
+        with open(os.path.join(ROOT, "assets", "img", "stitches", slug + ".jpg"), "rb") as f:
+            data = f.read(65536)
+        i = 2
+        while i < len(data) - 9:
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2):
+                h = int.from_bytes(data[i + 5:i + 7], "big")
+                w = int.from_bytes(data[i + 7:i + 9], "big")
+                return w, h
+            length = int.from_bytes(data[i + 2:i + 4], "big")
+            i += 2 + length
+    except OSError:
+        pass
+    return 1920, 1280
+
+
+def fit_title(full, short):
+    """SEO title <= 60 chars: prefer the branded form, fall back to short."""
+    return full if len(full) <= 60 else short
+
+
+def fit_desc(text, pad):
+    """Meta description 140-160 chars: trim at a word boundary, pad if short."""
+    text = " ".join(text.split())
+    if len(text) > 160:
+        text = text[:157].rsplit(" ", 1)[0].rstrip(",;:") + "."
+    while len(text) < 140:
+        text = text.rstrip(".") + " " + pad
+        if len(text) > 160:
+            text = text[:157].rsplit(" ", 1)[0].rstrip(",;:") + "."
+            break
+    return text
 
 
 def head(title, desc, path, ld_extra="", noindex=False):
@@ -299,7 +339,7 @@ def stitch_options(selected=""):
 
 BUILDER_FAQS = [
     ("Is the Pattern Builder free?",
-     "Yes — the row counter and project saving are completely free, with no sign-up and no account. The site is supported by the ads in the marked slots."),
+     "Yes — the row counter and project saving are completely free, with no sign-up and no account. No account, no email gate."),
     ("Where are my projects saved?",
      "On this device only, in your browser's local storage. They are not uploaded anywhere and there is no account to sign into — which also means they will not follow you to another phone or computer, and clearing your browser data deletes them."),
     ("Does the counter remember where I stopped?",
@@ -417,7 +457,7 @@ def builder_page():
   {faq_html(BUILDER_FAQS)}
 </section>
 <script type="application/json" id="stitch-data">{stitch_data_json()}</script>"""
-    return page("Pattern Builder — Free Crochet Row Counter & Project Tracker | Crochet Library",
+    return page("Pattern Builder — Row Counter & Projects | Crochet Library",
                 "Free crochet pattern builder: pick a stitch, count rows with a big tap-friendly counter, set a target and save projects on your device. No sign-up.",
                 "/pattern-builder/", body, faq_ld(BUILDER_FAQS))
 
@@ -451,7 +491,7 @@ def stitch_page(st):
                "texture and working direction. For exact hand movements, follow the written steps"
                + (" and the chart symbol above." if st["symbol"] else "."))
         img_html = f"""<figure class="stitch-fig">
-  <img src="/assets/img/stitches/{slug}.jpg" alt="Illustration of {esc(st['us'])} crochet stitch" loading="lazy">
+  <img src="/assets/img/stitches/{slug}.jpg" alt="Illustration of {esc(st['us'])} crochet stitch" width="{img_dims(slug)[0]}" height="{img_dims(slug)[1]}" loading="lazy">
   <figcaption>{cap}</figcaption>
 </figure>"""
     used = ""
@@ -461,9 +501,11 @@ def stitch_page(st):
     sibs = [s for s in ALL_STITCHES if s["cat"] == st["cat"] and s["slug"] != slug][:6]
     rel = "".join(stitch_card(s) for s in sibs)
     faqs = stitch_faqs(st)
-    title = f'{st["us"]} — US & UK Terms, Step-by-Step | Crochet Library'
-    desc = (f'How to crochet {st["us"].lower()} (US) = {st["uk"].lower()} (UK), abbreviation {st["abbr_us"]}/{st["abbr_uk"]}: '
-            f'step-by-step instructions, yarn & hook notes, and free patterns that use it.')
+    title = fit_title(f'{st["us"]} — US & UK Terms | Crochet Library',
+                      f'{st["us"]} — US & UK Terms')
+    desc = fit_desc(f'How to crochet {st["us"].lower()} (US) = {st["uk"].lower()} (UK), abbreviation {st["abbr_us"]}/{st["abbr_uk"]}: '
+                    f'step-by-step instructions, yarn & hook notes, and free patterns that use it.',
+                    "Free, with both term systems shown.")
     body = f"""
 <section class="hero">
   <p class="kicker">{esc(CAT_NAME[st['cat']])} · {esc(st['diff'])} · checked {CHECKED}</p>
@@ -476,6 +518,7 @@ def stitch_page(st):
   </div>
   <p class="small">New to the US/UK split? A US single crochet is a UK double crochet — <a href="/us-uk-terms/">the full converter explains it</a>.</p>
   <p><a class="btn" href="/pattern-builder/?stitch={slug}">Start a project with this stitch</a>
+  <button type="button" class="btn ghost" data-print>Print this stitch guide</button>
   <span class="small">Free row counter — no sign-up, projects saved on this device only.</span></p>
 </section>
 {img_html}
@@ -505,7 +548,7 @@ def stitch_card(st):
     media = ""
     if img_exists(st["slug"]):
         media = (f'<span class="card-media"><img src="/assets/img/stitches/{st["slug"]}.jpg" '
-                 f'alt="Illustration of the {esc(st["us"])} crochet stitch" loading="lazy"></span>')
+                 f'alt="Illustration of the {esc(st["us"])} crochet stitch" width="{img_dims(st["slug"])[0]}" height="{img_dims(st["slug"])[1]}" loading="lazy"></span>')
     return (f'<a class="card item-card" href="/stitches/{st["slug"]}/" '
             f'data-search="{esc((st["us"] + " " + st["uk"] + " " + st["abbr_us"] + " " + st["abbr_uk"]).lower())}" '
             f'data-diff="{esc(st["diff"])}" data-cat="{esc(st["cat"])}">'
@@ -539,7 +582,7 @@ def stitches_index():
   <p class="dict-status" data-finder-status role="status"></p>
 </section>
 {cat_blocks}"""
-    return page("Crochet Stitch Dictionary — US & UK Terms, Step-by-Step | Crochet Library",
+    return page("Crochet Stitch Dictionary — US & UK | Crochet Library",
                 f"{N_STITCHES} crochet stitches with US and UK terms side by side, step-by-step instructions, illustrations and free patterns — from chain stitch to the bullion stitch.",
                 "/stitches/", body)
 
@@ -563,9 +606,13 @@ def pattern_page(p):
         (f'Can I sell items I make from this pattern?',
          "Yes — you may sell finished items you make by hand from Crochet Library patterns. Please do not redistribute the pattern text itself; link to this page instead."),
     ]
-    title = f'{p["name"]} — Free Crochet Pattern | Crochet Library'
-    desc = (f'Free crochet pattern: {p["name"]} ({p["level"]}, {p["ptype"].lower()}). Full materials, gauge, '
-            f'finished size and row-by-row instructions, written in US terms with UK stitch names linked.')
+    title = fit_title(f'{p["name"]} — Free Crochet Pattern | Crochet Library',
+                      f'{p["name"]} | Free Crochet Pattern')
+    if len(title) > 60:
+        title = f'{p["name"]} — Free Pattern'
+    desc = fit_desc(f'Free pattern: {p["name"]} ({p["level"]}). Materials, gauge, finished size and '
+                    f'row-by-row instructions in US terms, with UK stitch names linked on every stitch.',
+                    "Complete and printable.")
     body = f"""
 <section class="hero">
   <p class="kicker">Free pattern · {esc(p['ptype'])} · {esc(p['level'])}</p>
@@ -577,6 +624,8 @@ def pattern_page(p):
     <div class="answer-cell"><span class="answer-label">Gauge</span><span class="answer-big-sm">{esc(p['gauge'])}</span><span class="answer-sub">check before you start</span></div>
   </div>
   <p><strong>Suggested yarn colours:</strong> <span class="palette">{palette}</span></p>
+  <p><button type="button" class="btn" data-print>Print this pattern</button>
+  <span class="small">Prints the pattern itself — materials, instructions and finishing — without the menus.</span></p>
 </section>
 <section>
   <h2>Materials</h2>
@@ -621,7 +670,7 @@ def pattern_card(p):
     for s in p["stitches"]:
         if img_exists(s):
             media = (f'<span class="card-media"><img src="/assets/img/stitches/{s}.jpg" '
-                     f'alt="Illustration of the {esc(BY_SLUG[s]["us"])} stitch used in this pattern" loading="lazy"></span>')
+                     f'alt="Illustration of the {esc(BY_SLUG[s]["us"])} stitch used in this pattern" width="{img_dims(s)[0]}" height="{img_dims(s)[1]}" loading="lazy"></span>')
             break
     return (f'<a class="card item-card" href="/patterns/{p["slug"]}/" '
             f'data-search="{esc((p["name"] + " " + p["ptype"] + " " + p["level"]).lower())}" '
@@ -652,8 +701,8 @@ def patterns_index():
   <p class="dict-status" data-finder-status role="status"></p>
 </section>
 <section><div class="cards" data-finder-grid>{cards}</div></section>"""
-    return page("Free Crochet Patterns — Blankets, Baby, Wearables, Home | Crochet Library",
-                f"{N_PATTERNS} free, complete, original crochet patterns: blankets, baby makes, beanies, totes, coasters and an amigurumi bunny — materials, gauge and row-by-row instructions.",
+    return page("Free Crochet Patterns — Blankets & Baby | Crochet Library",
+                f"{N_PATTERNS} free, complete, original crochet patterns: blankets, baby makes, beanies, totes and coasters — materials, gauge and row-by-row instructions.",
                 "/patterns/", body)
 
 
@@ -671,6 +720,8 @@ def terms_page():
          "The names grew up separately in the 19th century. British terms name a stitch by how many loops the finished stitch resembles; American terms were re-standardised later and count differently. The stitches themselves are identical — only the labels moved by one step, which is why every conversion is a shift of exactly one stitch height."),
         ("How do I know if my pattern is US or UK?",
          "Look for 'single crochet'. If the pattern uses single crochet (sc), it is US terms — UK patterns never use that name; their shortest everyday stitch is 'double crochet'. Also check spelling of 'fibre/fiber' and whether hook sizes are given in mm only (often UK) or letters (usually US)."),
+        ("Can I convert a whole pattern between US and UK terms?",
+         "Yes — paste it into the whole-pattern converter above. Abbreviations, counts like 3dc, decreases like dc2tog, post stitches and words like skip/miss and gauge/tension are all rewritten in one pass, in your browser. Pick the direction that matches your pattern's source, then check the result against its stitch counts."),
         ("What is a UK treble in US terms?",
          "A UK treble crochet is a US double crochet — yarn over once, work through two loops twice. The converter above covers every standard stitch."),
     ]
@@ -691,6 +742,31 @@ def terms_page():
   <p class="calc-out" data-conv-out>—</p>
   <p class="small">The rule behind the whole chart: UK names sit one step taller than US names for the same stitch.</p>
 </section>
+<section class="tool" id="pattern-converter">
+  <h2>Convert a whole pattern</h2>
+  <p>Paste a line, a round or a whole pattern and every stitch term is rewritten in the other
+  system — abbreviations (<strong>3dc</strong>, <strong>dc2tog</strong>, <strong>FPdc</strong>), full names,
+  and the everyday words that differ (<strong>skip/miss</strong>, <strong>gauge/tension</strong>, <strong>yo/yoh</strong>).
+  Each term is converted exactly once, so nothing shifts twice. It all runs in your browser;
+  nothing you paste is sent anywhere.</p>
+  <div class="filters">
+    <label class="fld">My pattern is written in
+      <select data-pattern-dir><option value="us-uk">US terms → convert to UK</option><option value="uk-us">UK terms → convert to US</option></select>
+    </label>
+  </div>
+  <label class="fld">Paste your pattern
+    <textarea data-pattern-in rows="6" placeholder="e.g. Row 1: ch 3, dc in next 4 sts, sc in next st, skip 2, 3dc in next st…"></textarea>
+  </label>
+  <label class="fld">Converted pattern
+    <textarea data-pattern-out rows="6" readonly placeholder="Your converted pattern appears here as you type."></textarea>
+  </label>
+  <p><button type="button" class="btn" data-pattern-copy>Copy converted pattern</button></p>
+  <p class="small" data-pattern-status role="status"></p>
+  <p class="small"><strong>Honest limits:</strong> the converter cannot tell which system your pattern
+  uses — pick the direction that matches its source — and it does not convert Tunisian terms or
+  named special stitches (bobble, puff, shell keep their names in both systems). Always check the
+  result against the pattern's stitch counts.</p>
+</section>
 <section>
   <h2>The full conversion chart</h2>
   <table class="data"><thead><tr><th>US term</th><th>UK term</th><th>Notes</th></tr></thead>
@@ -703,7 +779,7 @@ def terms_page():
 </section>
 <script type="application/json" id="terms-data">{terms_json}</script>"""
     return page("US to UK Crochet Terms Converter & Chart | Crochet Library",
-                "Convert crochet terms instantly: US single crochet = UK double crochet, US double crochet = UK treble, US half double = UK half treble. Full chart with abbreviations.",
+                "Convert crochet terms instantly: US single crochet = UK double crochet, US double crochet = UK treble. Whole-pattern converter plus the full chart.",
                 "/us-uk-terms/", body, faq_ld(faqs))
 
 
@@ -724,7 +800,7 @@ def abbreviations_page():
   <tbody>{rows}</tbody></table>
   <p class="small">The dangerous three: <strong>sc</strong>, <strong>dc</strong> and <strong>tr</strong> all shift by one stitch between systems — see the <a href="/us-uk-terms/">converter</a>.</p>
 </section>"""
-    return page("Crochet Abbreviations Glossary — US & UK Meanings | Crochet Library",
+    return page("Crochet Abbreviations — US & UK Meanings | Crochet Library",
                 "Every common crochet abbreviation with its US meaning and its UK meaning — including sc, dc and tr, which change meaning between US and UK patterns.",
                 "/abbreviations/", body)
 
@@ -755,7 +831,7 @@ def hooks_page():
   <h2>Common questions</h2>
   {faq_html(faqs)}
 </section>"""
-    return page("Crochet Hook Size Conversion Chart — mm, US & UK | Crochet Library",
+    return page("Crochet Hook Size Chart — mm, US & UK | Crochet Library",
                 "Convert crochet hook sizes: 5.00 mm = US H-8 = UK 6; 4.00 mm = US G-6; 6.00 mm = US J-10. The full standard chart in mm, US letters and old UK numbers.",
                 "/hook-sizes/", body, faq_ld(faqs))
 
@@ -776,8 +852,8 @@ def yarn_page():
   <tbody>{rows}</tbody></table>
   <p class="small">System: the Craft Yarn Council standard yarn weight system. When substituting yarn, match the weight number first, then check your gauge with a swatch.</p>
 </section>"""
-    return page("Yarn Weight Chart — DK, Worsted, Chunky Explained | Crochet Library",
-                "The standard yarn weight chart 0–7: lace, super fine, fine, light (DK), medium (worsted/aran), bulky (chunky), super bulky and jumbo — with hook ranges and uses.",
+    return page("Yarn Weight Chart — DK, Worsted, Chunky | Crochet Library",
+                "The yarn weight chart 0–7: lace, super fine, fine, light (DK), medium (worsted), bulky (chunky), super bulky and jumbo — hook ranges and uses.",
                 "/yarn-weights/", body)
 
 
@@ -802,8 +878,8 @@ def learn_page():
   stitches) and the hook size on its label, usually 5 mm (US H-8). That is the entire shopping list.
   Yarn weights are explained in the <a href="/yarn-weights/">yarn weight chart</a>.</p>
 </section>"""
-    return page("Learn Crochet in Order — A 12-Step Beginner Path | Crochet Library",
-                "Learn crochet step by step in the right order: chain, single crochet, half double, double, magic ring, granny square — a 12-step path from first loop to texture stitches.",
+    return page("Learn Crochet in Order — 12-Step Path | Crochet Library",
+                "Learn crochet in the right order: chain, single crochet, half double, double, magic ring, granny square — 12 steps from first loop to texture stitches.",
                 "/learn/", body)
 
 
@@ -812,7 +888,7 @@ HOME_FAQS = [
     ("What is the difference between US and UK crochet terms?",
      "Only the names. A US single crochet is worked exactly like a UK double crochet; a US double crochet is a UK treble. The names shift by one stitch height between the two systems. Every page in this library shows both names side by side, and the converter covers the whole chart."),
     ("Are the patterns really free?",
-     "Yes. Every pattern is complete on its page — materials, gauge, sizes and row-by-row instructions — with no sign-up and no paid second half. The site is supported by the ads in the marked slots."),
+     "Yes. Every pattern is complete on its page — materials, gauge, sizes and row-by-row instructions — with no sign-up and no paid second half. No account, no email gate."),
     ("I am a complete beginner. Where do I start?",
      "With the Learn in Order path: chain stitch first, then single crochet, half double and double. One ball of light-coloured yarn and a 5 mm (US H-8) hook is all you need."),
     ("Can I sell what I make from these patterns?",
@@ -832,7 +908,7 @@ def home_page():
         for k, n, b in CATS)
     panel_figs = "".join(
         f'<figure><a href="/stitches/{s}/"><img src="/assets/img/stitches/{s}.jpg" '
-        f'alt="Illustration of the {esc(BY_SLUG[s]["us"])} crochet stitch" loading="lazy">'
+        f'alt="Illustration of the {esc(BY_SLUG[s]["us"])} crochet stitch" width="{img_dims(s)[0]}" height="{img_dims(s)[1]}" loading="lazy">'
         f'<figcaption><strong>{esc(BY_SLUG[s]["us"])}</strong>'
         f'<span>UK: {esc(BY_SLUG[s]["uk"])} · {esc(BY_SLUG[s]["diff"])}</span></figcaption></a></figure>'
         for s in POPULAR_STITCHES if img_exists(s))
@@ -924,8 +1000,8 @@ def home_page():
   <p><a class="btn on-deep" href="/stitches/">Browse the stitch dictionary</a></p>
   <p class="fine">Free forever · No sign-up · Every pattern is original to Crochet Library, and finished items you make from them may be sold.</p>
 </section>"""
-    return page("Crochet Library — Stitch Dictionary (US & UK Terms) & Free Patterns",
-                f"{N_STITCHES} crochet stitches with US and UK terms side by side and step-by-step instructions, plus {N_PATTERNS} free original patterns, a US↔UK converter, hook-size and yarn-weight charts.",
+    return page("Crochet Library — Stitch Dictionary & Free Patterns",
+                f"{N_STITCHES} crochet stitches with US and UK terms side by side, step-by-step instructions, plus {N_PATTERNS} free original patterns, a US↔UK converter and charts.",
                 "/", body, faq_ld(HOME_FAQS))
 
 
@@ -962,13 +1038,13 @@ def privacy_page():
 <section>
 <p>The tools on Crochet Library — the term converter, the dictionary filters and the glossary search — run
 entirely in your browser. Nothing you type is sent to a server, logged, or shared. There is no account
-and we ask for no personal details. This site shows ads served by Adsterra; ad partners may use cookies
-to show and measure ads.</p>
+and we ask for no personal details. Marked advertising slots are reserved on pages; if ads are shown in them,
+the ad partner may use cookies to show and measure those ads.</p>
 <p>The Pattern Builder's row counter and saved projects are stored in your browser's local storage,
 on this device only. They are never uploaded or shared; clearing your browser data deletes them.</p>
 </section>"""
     return page("Privacy — Crochet Library",
-                "Crochet Library's tools run in your browser. Nothing you type is sent anywhere, and there is no account.",
+                "Crochet Library's tools run entirely in your browser: nothing you type or paste is sent anywhere, projects stay on your device, and there is no account.",
                 "/privacy/", body)
 
 

@@ -1,13 +1,13 @@
-# Launch chain owed — Crochet Library (built 7 Dec 2026, repo-complete, NOT live)
+# Launch chain owed — Crochet Library (LIVE https://crochet-library.pages.dev; updated 11 Dec 2026)
 
 All steps need the owner's signed-in Chrome / fleet accounts, per the
 standard fleet chain. Nothing here blocks the build; the site is complete
 and verified locally (spot-check 189/189, all key routes 200, 44/44
 illustrations present).
 
-1. **GitHub repo** `imadu020/crochet-library` — create in the cloud browser
+1. ~~**GitHub repo**~~ DONE (imadu020/crochet-library, pushing from main). Was: `imadu020/crochet-library` — create in the cloud browser
    (the fleet PAT cannot create repos), then push this repo (branch `main`).
-2. **Cloudflare Pages** project `crochet-library` (legacy import flow,
+2. ~~**Cloudflare Pages**~~ DONE (crochet-library.pages.dev live). Was: project `crochet-library` (legacy import flow,
    production branch `main`, framework None, build command EMPTY, output `/`)
    → confirms the live URL https://crochet-library.pages.dev. If the name is
    taken and a suffixed URL is issued instead, update `BASE` in build.py,
