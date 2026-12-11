@@ -78,7 +78,7 @@ def fit_desc(text, pad):
     return text
 
 
-def head(title, desc, path, ld_extra="", noindex=False):
+def head(title, desc, path, ld_extra="", noindex=False, og_image=None, og_alt=None):
     url = BASE + path
     ld = ('{"@context":"https://schema.org","@type":"WebSite","name":"Crochet Library","url":"' + BASE + '/"}')
     robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
@@ -99,8 +99,12 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="{og_image or BASE + '/assets/og.png'}">
+<meta property="og:image:alt" content="{og_alt or 'Crochet Library — stitch dictionary and free patterns with US and UK terms'}">
+<meta name="theme-color" content="#880E4F">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{og_image or BASE + '/assets/og.png'}">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -252,17 +256,19 @@ def foot():
 
 def breadcrumb_ld(title, path):
     label = title.split(" — ")[0].split(" | ")[0]
-    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Crochet Library", "item": BASE + "/"},
-                {"@type": "ListItem", "position": 2, "name": label, "item": BASE + path}]}
+    items = [{"@type": "ListItem", "position": 1, "name": "Crochet Library", "item": BASE + "/"}]
+    for prefix, name in {"/stitches/": "Stitch Dictionary", "/patterns/": "Free Patterns"}.items():
+        if path.startswith(prefix) and path != prefix:
+            items.append({"@type": "ListItem", "position": 2, "name": name, "item": BASE + prefix})
+    items.append({"@type": "ListItem", "position": len(items) + 1, "name": label, "item": BASE + path})
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
-def page(title, desc, path, body, ld_extra=""):
+def page(title, desc, path, body, ld_extra="", og_image=None, og_alt=None):
     if path != "/":
         ld_extra = ld_extra + breadcrumb_ld(title, path)
-    return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot()
+    return head(title, desc, path, ld_extra, og_image=og_image, og_alt=og_alt) + body + (directory() if path == "/" else "") + foot()
 
 
 def faq_ld(faqs):
@@ -276,10 +282,19 @@ def faq_html(faqs):
     return "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
 
 
+def itemlist_ld(name, items):
+    data = {"@context": "https://schema.org", "@type": "ItemList", "name": name,
+            "numberOfItems": len(items),
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "url": BASE + u}
+                                for i, (n, u) in enumerate(items)]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
+
 def howto_ld(st):
     data = {"@context": "https://schema.org", "@type": "HowTo",
             "name": f'How to crochet the {st["us"].lower()}',
             "description": st["blurb"],
+            "image": f'{BASE}/assets/img/stitches/{st["slug"]}.jpg' if img_exists(st["slug"]) else BASE + "/assets/og.png",
             "step": [{"@type": "HowToStep", "position": i + 1, "text": s}
                      for i, s in enumerate(st["steps"])]}
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
@@ -346,6 +361,8 @@ BUILDER_FAQS = [
      "Yes. Every tap is saved on this device as you go, so you can close the page, come back tomorrow, and the counter — and every project under My Projects — is exactly where you left it."),
     ("How does the Pattern Generator work?",
      "Pick a stitch and a number of rows (and optionally a second stitch for alternating bands of 2 rows) and the generator assembles a complete written pattern. Every instruction line is quoted verbatim from that stitch's own published step-by-step guide in this library — the generator invents nothing. You can count the pattern row by row with the counter, save it as a project, or print the pattern card."),
+    ("How much yarn do I need for a crochet blanket?",
+     "It depends on the blanket size, yarn weight, stitch and your tension, so no single number is honest. Pick a finished size from the blanket sizes chart on this page, work a swatch, and put your own stitch and row counts into the gauge & yardage calculator — it scales them to your size and estimates the yarn. Buy a little more than the estimate, in the same dye lot."),
     ("How accurate is the gauge & yardage calculator?",
      "It is an estimate, and the page says so: it assumes each stitch uses about three times its own width in yarn, which is a common rule of thumb. Your tension, the stitch pattern and the yarn itself all change how much yarn a project actually uses, so buy a little more than the estimate."),
 ]
@@ -445,6 +462,27 @@ def builder_page():
   <strong>It is an estimate, not a promise:</strong> it varies with your tension, the stitch pattern
   and the yarn itself, so buy a little more than the estimate and keep the dye lot the same.</p>
 </section>
+<section id="blanket-sizes">
+  <h2>Crochet blanket sizes chart</h2>
+  <p>Standard finished sizes most patterns quote. Sizes vary a little between sources, so treat
+  these as targets, not rules — then put your chosen width and length into the
+  <a href="#gauge-calculator">gauge &amp; yardage calculator</a> above with your own swatch counts
+  to get stitches per row, total rows and a yarn estimate for <em>your</em> tension.</p>
+  <table class="data"><thead><tr><th>Blanket</th><th>Inches</th><th>Centimetres</th></tr></thead>
+  <tbody>
+  <tr><th>Lovey / comforter</th><td>12 × 12 in</td><td>30 × 30 cm</td></tr>
+  <tr><th>Baby / receiving</th><td>30 × 36 in</td><td>76 × 91 cm</td></tr>
+  <tr><th>Crib</th><td>36 × 54 in</td><td>91 × 137 cm</td></tr>
+  <tr><th>Lapghan / toddler</th><td>36 × 48 in</td><td>91 × 122 cm</td></tr>
+  <tr><th>Throw</th><td>50 × 60 in</td><td>127 × 152 cm</td></tr>
+  <tr><th>Twin</th><td>66 × 90 in</td><td>168 × 229 cm</td></tr>
+  <tr><th>Full / double</th><td>80 × 90 in</td><td>203 × 229 cm</td></tr>
+  <tr><th>Queen</th><td>90 × 100 in</td><td>229 × 254 cm</td></tr>
+  <tr><th>King</th><td>108 × 100 in</td><td>274 × 254 cm</td></tr>
+  </tbody></table>
+  <p class="small">Making one? Start from a stitch in the <a href="/stitches/">dictionary</a> or a
+  complete <a href="/patterns/">free blanket pattern</a>.</p>
+</section>
 <section>
   <h2>My Projects</h2>
   <p class="small">Saved on this device only. Tap “Resume counting” to pick a project up exactly where you left it.</p>
@@ -457,8 +495,8 @@ def builder_page():
   {faq_html(BUILDER_FAQS)}
 </section>
 <script type="application/json" id="stitch-data">{stitch_data_json()}</script>"""
-    return page("Pattern Builder — Row Counter & Projects | Crochet Library",
-                "Free crochet pattern builder: pick a stitch, count rows with a big tap-friendly counter, set a target and save projects on your device. No sign-up.",
+    return page("Crochet Pattern Generator & Row Counter | Crochet Library",
+                "Free crochet pattern generator and row counter: make a pattern from any stitch, count rows, check gauge and yardage, and save projects on your device.",
                 "/pattern-builder/", body, faq_ld(BUILDER_FAQS))
 
 
@@ -501,8 +539,13 @@ def stitch_page(st):
     sibs = [s for s in ALL_STITCHES if s["cat"] == st["cat"] and s["slug"] != slug][:6]
     rel = "".join(stitch_card(s) for s in sibs)
     faqs = stitch_faqs(st)
-    title = fit_title(f'{st["us"]} — US & UK Terms | Crochet Library',
-                      f'{st["us"]} — US & UK Terms')
+    _base = st["us"].split(" (")[0]
+    _low = st["us"].lower().replace("c2c", "C2C")
+    title = next(t for t in (f'How to crochet {_low} — US & UK | Crochet Library',
+                             f'How to crochet {_low} — US & UK terms',
+                             f'How to crochet {_base.lower()} — US & UK terms',
+                             f'How to crochet {_base.lower()} — US & UK',
+                             f'{_base} — US & UK Terms') if len(t) <= 60)
     desc = fit_desc(f'How to crochet {st["us"].lower()} (US) = {st["uk"].lower()} (UK), abbreviation {st["abbr_us"]}/{st["abbr_uk"]}: '
                     f'step-by-step instructions, yarn & hook notes, and free patterns that use it.',
                     "Free, with both term systems shown.")
@@ -523,7 +566,7 @@ def stitch_page(st):
 </section>
 {img_html}
 <section>
-  <h2>Step by step (US terms)</h2>
+  <h2>How to crochet {esc(st['us'].lower())} step by step (US terms)</h2>
   <div class="steps">{steps_html}</div>
 </section>
 <div class="ad-slot" data-slot="stitch-after-steps"></div>
@@ -541,14 +584,16 @@ def stitch_page(st):
   <h2>More {esc(CAT_NAME[st['cat']].lower())}</h2>
   <div class="cards">{rel}</div>
 </section>"""
-    return page(title, desc, path, body, faq_ld(faqs) + howto_ld(st))
+    return page(title, desc, path, body, faq_ld(faqs) + howto_ld(st),
+                og_image=f"{BASE}/assets/img/stitches/{slug}.jpg" if img_exists(slug) else None,
+                og_alt=f"Illustration of {st['us']} crochet stitch")
 
 
 def stitch_card(st):
     media = ""
     if img_exists(st["slug"]):
         media = (f'<span class="card-media"><img src="/assets/img/stitches/{st["slug"]}.jpg" '
-                 f'alt="Illustration of the {esc(st["us"])} crochet stitch" width="{img_dims(st["slug"])[0]}" height="{img_dims(st["slug"])[1]}" loading="lazy"></span>')
+                 f'alt="Illustration of {esc(st["us"])} crochet" width="{img_dims(st["slug"])[0]}" height="{img_dims(st["slug"])[1]}" loading="lazy"></span>')
     return (f'<a class="card item-card" href="/stitches/{st["slug"]}/" '
             f'data-search="{esc((st["us"] + " " + st["uk"] + " " + st["abbr_us"] + " " + st["abbr_uk"]).lower())}" '
             f'data-diff="{esc(st["diff"])}" data-cat="{esc(st["cat"])}">'
@@ -567,7 +612,7 @@ def stitches_index():
     body = f"""
 <section class="hero">
   <p class="kicker">The Dictionary</p>
-  <h1>Every stitch, <span>both languages</span></h1>
+  <h1>Crochet stitch dictionary — <span>every stitch, both languages</span></h1>
   <p class="lede">{N_STITCHES} stitches, each with its US term and its UK term side by side, step-by-step
   instructions, an illustration, yarn and hook notes, and the free patterns that use it. The US/UK split —
   where a US single crochet is a UK double crochet — is shown on every single page, because it is the
@@ -582,9 +627,10 @@ def stitches_index():
   <p class="dict-status" data-finder-status role="status"></p>
 </section>
 {cat_blocks}"""
-    return page("Crochet Stitch Dictionary — US & UK | Crochet Library",
+    return page("Crochet Stitch Dictionary — How to Crochet Each Stitch",
                 f"{N_STITCHES} crochet stitches with US and UK terms side by side, step-by-step instructions, illustrations and free patterns — from chain stitch to the bullion stitch.",
-                "/stitches/", body)
+                "/stitches/", body,
+                itemlist_ld("Crochet stitch dictionary", [(x["us"], f'/stitches/{x["slug"]}/') for x in ALL_STITCHES]))
 
 
 # ------------------------------------------------------------ pattern pages
@@ -637,7 +683,7 @@ def pattern_page(p):
   <div class="cards">{st_cards}</div>
 </section>
 <section>
-  <h2>Instructions</h2>
+  <h2>How to crochet it — row-by-row instructions</h2>
   <div class="steps steps-1col">{ins}</div>
 </section>
 <div class="ad-slot" data-slot="pattern-after-instructions"></div>
@@ -653,13 +699,16 @@ def pattern_page(p):
   <h2>More {esc(p['ptype'].lower())} patterns</h2>
   <div class="cards">{rel}</div>
 </section>"""
-    return page(title, desc, path, body, faq_ld(faqs) + howto_ld_pattern(p))
+    _og = next((f"{BASE}/assets/img/stitches/{x}.jpg" for x in p["stitches"] if img_exists(x)), None)
+    return page(title, desc, path, body, faq_ld(faqs) + howto_ld_pattern(p), og_image=_og,
+                og_alt=f"{p['name']} — free crochet pattern")
 
 
 def howto_ld_pattern(p):
     data = {"@context": "https://schema.org", "@type": "HowTo",
             "name": f'How to crochet: {p["name"]}',
             "description": p["intro"],
+            "image": next((f'{BASE}/assets/img/stitches/{x}.jpg' for x in p["stitches"] if img_exists(x)), BASE + "/assets/og.png"),
             "step": [{"@type": "HowToStep", "position": i + 1, "text": s}
                      for i, s in enumerate(p["instructions"])]}
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
@@ -687,7 +736,7 @@ def patterns_index():
     body = f"""
 <section class="hero">
   <p class="kicker">Free Patterns</p>
-  <h1>Free patterns, <span>actually free</span></h1>
+  <h1>Free crochet patterns, <span>actually free</span></h1>
   <p class="lede">{N_PATTERNS} original patterns written for this site — complete on the page, with materials,
   gauge, finished size and row-by-row instructions. No sign-up, no email gate, no "part 2 in the paid version".
   Every stitch links to its dictionary page with US and UK names.</p>
@@ -701,9 +750,10 @@ def patterns_index():
   <p class="dict-status" data-finder-status role="status"></p>
 </section>
 <section><div class="cards" data-finder-grid>{cards}</div></section>"""
-    return page("Free Crochet Patterns — Blankets & Baby | Crochet Library",
-                f"{N_PATTERNS} free, complete, original crochet patterns: blankets, baby makes, beanies, totes and coasters — materials, gauge and row-by-row instructions.",
-                "/patterns/", body)
+    return page("Free Crochet Patterns for Beginners & Beyond",
+                f"{N_PATTERNS} free, complete, original crochet patterns for beginners and beyond: blankets, baby makes, beanies, totes and coasters, with gauge and sizes.",
+                "/patterns/", body,
+                itemlist_ld("Free crochet patterns", [(x["name"], f'/patterns/{x["slug"]}/') for x in PATTERNS]))
 
 
 # ------------------------------------------------------------ tools pages
@@ -785,6 +835,14 @@ def terms_page():
 
 def abbreviations_page():
     rows = "".join(f"<tr><th>{esc(a)}</th><td>{esc(u)}</td><td>{esc(k)}</td></tr>" for a, u, k in GLOSSARY)
+    faqs = [
+        ("What does dc mean in crochet?",
+         "It depends on the country. In US terms dc is double crochet (yarn over once, pull through two loops twice). In UK terms dc is double crochet too — but the UK stitch of that name is the short stitch Americans call single crochet. If the pattern also uses sc, it is US terms; if it uses htr, it is UK terms."),
+        ("What does sc mean in crochet?",
+         "sc is US single crochet, the shortest everyday stitch: insert hook, pull up a loop, yarn over, pull through both loops. UK patterns call the same stitch double crochet (dc) and never use the name single crochet — so sc in a pattern tells you it is written in US terms."),
+        ("What does ch, st and tog mean in a crochet pattern?",
+         "ch means chain, st (or sts) means stitch (or stitches), and tog means together — so dc2tog in US terms means work two double crochets together into one stitch, a decrease. The table above decodes the rest."),
+    ]
     body = f"""
 <section class="hero">
   <p class="kicker">Reference</p>
@@ -799,10 +857,14 @@ def abbreviations_page():
   <table class="data" data-glossary><thead><tr><th>Abbreviation</th><th>US meaning</th><th>UK meaning / note</th></tr></thead>
   <tbody>{rows}</tbody></table>
   <p class="small">The dangerous three: <strong>sc</strong>, <strong>dc</strong> and <strong>tr</strong> all shift by one stitch between systems — see the <a href="/us-uk-terms/">converter</a>.</p>
+</section>
+<section>
+  <h2>Common questions</h2>
+  {faq_html(faqs)}
 </section>"""
     return page("Crochet Abbreviations — US & UK Meanings | Crochet Library",
                 "Every common crochet abbreviation with its US meaning and its UK meaning — including sc, dc and tr, which change meaning between US and UK patterns.",
-                "/abbreviations/", body)
+                "/abbreviations/", body, faq_ld(faqs))
 
 
 def hooks_page():
@@ -812,6 +874,8 @@ def hooks_page():
          "A US H-8 hook is 5.00 mm (old UK size 6). Millimetres are the only exact measurement — US letter sizes vary slightly between brands, so when a pattern gives mm, trust the mm."),
         ("Are UK hook sizes still used?",
          "Old UK (imperial) sizes survive in vintage patterns and second-hand hooks. Modern UK patterns give millimetres, like the rest of the world. This chart converts all three systems."),
+        ("What size crochet hook should I use for worsted or DK yarn?",
+         "Worsted (weight 4) usually takes a 5.0–5.5 mm hook (US H-8 to I-9); DK (weight 3) usually takes 4.0–4.5 mm (US G-6 to 7). The yarn label prints its recommended hook — start there, then swatch: for amigurumi go one or two sizes smaller so the fabric closes up, and for drapey lace go larger."),
         ("My hook has no size printed — how can I tell?",
          "Measure the shaft diameter with a ruler or a knitting needle gauge: the shaft (not the head) in millimetres IS the hook size."),
     ]
@@ -837,6 +901,14 @@ def hooks_page():
 
 
 def yarn_page():
+    faqs = [
+        ("What is DK yarn in US terms?",
+         "DK (double knitting) is yarn weight 3, called light or light worsted in the US system. It sits between sport (2) and worsted (4) and usually works on a 4.0–4.5 mm hook."),
+        ("What is worsted weight yarn?",
+         "Worsted is yarn weight 4, also called medium or aran. It is the most common crochet yarn — blankets, scarves, bags and beanies — and usually works on a 5.0–5.5 mm hook (US H-8 to I-9)."),
+        ("Can I substitute a different yarn weight in a pattern?",
+         "You can, but the finished size and yarn quantity will change. Match the weight number first, then crochet a gauge swatch and compare your stitches per 10 cm with the pattern's gauge before starting the real piece."),
+    ]
     rows = "".join(
         f"<tr><th>{n} — {esc(name)}</th><td>{esc(aka)}</td><td>{esc(hooks)}</td><td>{esc(uses)}</td></tr>"
         for n, name, aka, hooks, uses in YARN_WEIGHTS)
@@ -851,13 +923,25 @@ def yarn_page():
   <table class="data"><thead><tr><th>Weight</th><th>Also called</th><th>Hook range</th><th>Typical uses</th></tr></thead>
   <tbody>{rows}</tbody></table>
   <p class="small">System: the Craft Yarn Council standard yarn weight system. When substituting yarn, match the weight number first, then check your gauge with a swatch.</p>
+</section>
+<section>
+  <h2>Common questions</h2>
+  {faq_html(faqs)}
 </section>"""
     return page("Yarn Weight Chart — DK, Worsted, Chunky | Crochet Library",
                 "The yarn weight chart 0–7: lace, super fine, fine, light (DK), medium (worsted), bulky (chunky), super bulky and jumbo — hook ranges and uses.",
-                "/yarn-weights/", body)
+                "/yarn-weights/", body, faq_ld(faqs))
 
 
 def learn_page():
+    faqs = [
+        ("How do I start crocheting as a complete beginner?",
+         "One ball of smooth, light-coloured worsted or DK yarn and the hook on its label (usually 5 mm, US H-8). Learn the chain stitch first, then single crochet, half double and double crochet — the 12 steps on this page are in that order, and each step only uses the ones before it."),
+        ("What is the easiest crochet stitch for beginners?",
+         "Chain stitch is the foundation, and single crochet (UK double crochet) is the easiest working stitch. A first project of single or half double crochet rows — a dishcloth or scarf — teaches tension without shaping."),
+        ("What yarn and hook should a beginner buy?",
+         "Smooth, light-coloured worsted (weight 4) yarn so you can see your stitches, with a 5.0 mm (US H-8) hook. Avoid black, fluffy or splitty yarn for the first project."),
+    ]
     items = ""
     for i, (slug, why) in enumerate(LEARN_PATH):
         st = BY_SLUG[slug]
@@ -866,7 +950,7 @@ def learn_page():
     body = f"""
 <section class="hero">
   <p class="kicker">Start Here</p>
-  <h1>Learn crochet <span>in order</span></h1>
+  <h1>How to crochet for beginners — <span>learn in order</span></h1>
   <p class="lede">Twelve steps, each one using only the steps before it. No random jumping between videos,
   no stitch that assumes three others. Finish step 8 and you can make the blanket; finish step 12 and the
   whole dictionary is yours.</p>
@@ -877,10 +961,22 @@ def learn_page():
   <p>One ball of smooth, light-coloured worsted or DK yarn (not black, not fluffy — you need to see your
   stitches) and the hook size on its label, usually 5 mm (US H-8). That is the entire shopping list.
   Yarn weights are explained in the <a href="/yarn-weights/">yarn weight chart</a>.</p>
+</section>
+<section>
+  <h2>Common questions</h2>
+  {faq_html(faqs)}
 </section>"""
-    return page("Learn Crochet in Order — 12-Step Path | Crochet Library",
-                "Learn crochet in the right order: chain, single crochet, half double, double, magic ring, granny square — 12 steps from first loop to texture stitches.",
-                "/learn/", body)
+    howto = {"@context": "https://schema.org", "@type": "HowTo",
+             "name": "How to crochet for beginners — learn in order",
+             "description": "Twelve steps in order, from chain stitch to texture stitches.",
+             "step": [{"@type": "HowToStep", "position": i + 1,
+                       "name": BY_SLUG[slug]["us"], "text": why,
+                       "url": f"{BASE}/stitches/{slug}/"}
+                      for i, (slug, why) in enumerate(LEARN_PATH)]}
+    return page("How to Crochet for Beginners — 12-Step Path",
+                "Learn how to crochet for beginners in the right order: chain, single crochet, half double, double, magic ring, granny square — 12 steps, no jumping around.",
+                "/learn/", body,
+                faq_ld(faqs) + '<script type="application/ld+json">' + json.dumps(howto) + '</script>')
 
 
 # ------------------------------------------------------------ home / about / privacy / 404
@@ -908,7 +1004,7 @@ def home_page():
         for k, n, b in CATS)
     panel_figs = "".join(
         f'<figure><a href="/stitches/{s}/"><img src="/assets/img/stitches/{s}.jpg" '
-        f'alt="Illustration of the {esc(BY_SLUG[s]["us"])} crochet stitch" width="{img_dims(s)[0]}" height="{img_dims(s)[1]}" loading="lazy">'
+        f'alt="Illustration of {esc(BY_SLUG[s]["us"])} crochet" width="{img_dims(s)[0]}" height="{img_dims(s)[1]}" loading="lazy">'
         f'<figcaption><strong>{esc(BY_SLUG[s]["us"])}</strong>'
         f'<span>UK: {esc(BY_SLUG[s]["uk"])} · {esc(BY_SLUG[s]["diff"])}</span></figcaption></a></figure>'
         for s in POPULAR_STITCHES if img_exists(s))
@@ -1080,11 +1176,24 @@ def build():
     for _rel, _h in PAGES.items():
         _m = re.search(r"<title>(.*?)</title>", _h)
         _titles[_rel] = _m.group(1) if _m else _rel
-    _order = [_r for _r in PAGES if _r not in ("index.html", "404.html")]
+    _REF = ["us-uk-terms/index.html", "abbreviations/index.html", "hook-sizes/index.html",
+            "yarn-weights/index.html", "learn/index.html", "pattern-builder/index.html"]
+    _CLUSTER = {
+        "us-uk-terms/index.html": ["abbreviations/index.html", "stitches/index.html", "learn/index.html", "hook-sizes/index.html"],
+        "abbreviations/index.html": ["us-uk-terms/index.html", "stitches/index.html", "learn/index.html", "yarn-weights/index.html"],
+        "hook-sizes/index.html": ["yarn-weights/index.html", "learn/index.html", "pattern-builder/index.html", "us-uk-terms/index.html"],
+        "yarn-weights/index.html": ["hook-sizes/index.html", "pattern-builder/index.html", "patterns/index.html", "learn/index.html"],
+        "learn/index.html": ["stitches/index.html", "patterns/index.html", "hook-sizes/index.html", "yarn-weights/index.html"],
+        "pattern-builder/index.html": ["stitches/index.html", "patterns/index.html", "yarn-weights/index.html", "us-uk-terms/index.html"],
+        "stitches/index.html": ["learn/index.html", "us-uk-terms/index.html", "patterns/index.html", "abbreviations/index.html"],
+        "patterns/index.html": ["learn/index.html", "pattern-builder/index.html", "stitches/index.html", "yarn-weights/index.html"],
+        "about/index.html": ["stitches/index.html", "patterns/index.html", "learn/index.html", "us-uk-terms/index.html"],
+        "privacy/index.html": ["about/index.html", "stitches/index.html", "patterns/index.html", "learn/index.html"],
+    }
     for rel, html in PAGES.items():
         if rel not in ("index.html", "404.html") and "Related pages" not in html:
-            _idx = _order.index(rel)
-            _picks = [_order[(_idx + _k) % len(_order)] for _k in range(1, len(_order))][:5]
+            # stitch/pattern pages already link siblings + each other; give them the reference shelf
+            _picks = _CLUSTER.get(rel, _REF[:4])
             _links = "".join(
                 f'<li><a href="/{_pp.replace("index.html", "")}">{_titles[_pp].split(" — ")[0].split(" | ")[0]}</a></li>'
                 for _pp in _picks)
@@ -1097,7 +1206,7 @@ def build():
             f.write(html)
     urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += [f"<url><loc>{u}</loc></url>" for u in sorted(urls)]
+    sm += [f"<url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>" for u in sorted(urls)]
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(sm) + "\n")
