@@ -4,7 +4,8 @@ site is live and the key file is reachable at the site root."""
 import re, urllib.request, json
 BASE = "https://crochet-library.pages.dev"
 KEY = "02194c792292ea9b2975feefd70de952"
-sm = urllib.request.urlopen(BASE + "/sitemap.xml", timeout=30).read().decode()
+import os
+sm = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sitemap.xml")).read()
 urls = re.findall(r"<loc>(.*?)</loc>", sm)
 payload = {"host": "crochet-library.pages.dev", "key": KEY,
            "keyLocation": f"{BASE}/{KEY}.txt", "urlList": urls}
