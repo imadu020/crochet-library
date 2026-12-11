@@ -57,7 +57,9 @@ def img_dims(slug):
             i += 2 + length
     except OSError:
         pass
-    return 1920, 1280
+    # Fallback only (missing file): stitch illustrations are 1200px wide
+    # since the 11 Dec perf resize; real files are read from SOF above.
+    return 1200, 800
 
 
 def fit_title(full, short):
@@ -129,7 +131,7 @@ def head(title, desc, path, ld_extra="", noindex=False, og_image=None, og_alt=No
     <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
-<main id="main" tabindex="-1">
+<main tabindex="-1" id="main">
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
 """
 
