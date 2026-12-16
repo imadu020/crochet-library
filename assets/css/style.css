@@ -273,3 +273,15 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--brand-ink);outl
 
 /* 16 Dec 2026 ads audit: leader hidden+unloaded on phones; wide creatives contained */
 @media (max-width:760px){.ad-slot.leader-slot{display:none}}
+
+/* Design rebuild 16 Dec batch6 — stitch rows: chevron 'V' rows worked across
+   the hero like a crochet chart. Plum stays hard. */
+.hero-deep{background-image:linear-gradient(135deg,rgba(255,255,255,.045) 25%,transparent 25%),linear-gradient(225deg,rgba(255,255,255,.045) 25%,transparent 25%),linear-gradient(155deg,#6A0A3D,var(--brand-deep) 66%);background-size:28px 28px,28px 28px,100% 100%;background-position:0 0,14px 0,0 0}
+.eyebrow,.kicker{letter-spacing:.03em;text-transform:none;font-weight:700}
+.hero-panel{border-top:6px solid #F48FB1}
+.card{transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(74,6,41,.5)}
+.card-time{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid #F48FB1;outline-offset:2px}
+::selection{background:#F48FB1;color:#2B1220}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
