@@ -8,6 +8,7 @@ crochet, US double crochet = UK treble, US half double = UK half treble,
 US treble = UK double treble, US double treble = UK treble treble.
 Every pattern is original to this site."""
 import json, os
+import re
 from data_stitches import STITCHES, CATS
 from data_stitches2 import STITCHES_2
 from data_stitches3 import STITCHES_3
@@ -132,7 +133,6 @@ def head(title, desc, path, ld_extra="", noindex=False, og_image=None, og_alt=No
   </div>
 </header>
 <main tabindex="-1" id="main">
-<div class="ad-slot leader-slot" data-slot="page-top"></div>
 """
 
 
@@ -268,7 +268,33 @@ def breadcrumb_ld(title, path):
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
+# 16 Dec 2026 ads audit: the 728x90 leader sits BELOW the hero, never
+# above it (fleet pattern). head() no longer emits it; page() inserts
+# it after the hero section, or at the top of the body on hero-less
+# pages. The loader viewport-gates it on phones.
+LEADER_SLOT = '<div class="ad-slot leader-slot" data-slot="page-top"></div>\n'
+
+
+def _leader_below_hero(body):
+    i = body.find('class="hero')
+    if i == -1:
+        i = body.find("hero-band")
+    if i == -1:
+        return LEADER_SLOT + body
+    start = body.rfind("<section", 0, i)
+    if start == -1:
+        return LEADER_SLOT + body
+    depth = 0
+    for m in re.finditer(r"</?section\b[^>]*>", body[start:]):
+        depth += -1 if m.group(0).startswith("</") else 1
+        if depth == 0:
+            end = start + m.end()
+            return body[:end] + "\n" + LEADER_SLOT + body[end:]
+    return LEADER_SLOT + body
+
+
 def page(title, desc, path, body, ld_extra="", og_image=None, og_alt=None):
+    body = _leader_below_hero(body)
     if path != "/":
         ld_extra = ld_extra + breadcrumb_ld(title, path)
     return head(title, desc, path, ld_extra, og_image=og_image, og_alt=og_alt) + body + (directory() if path == "/" else "") + foot()
