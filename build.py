@@ -103,15 +103,15 @@ def head(title, desc, path, ld_extra="", noindex=False, og_image=None, og_alt=No
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="{og_image or BASE + '/assets/og.png'}">
+<meta property="og:image" content="{og_image or BASE + '/og-image.png'}">
 <meta property="og:image:alt" content="{og_alt or 'Crochet Library — stitch dictionary and free patterns with US and UK terms'}">
 <meta name="theme-color" content="#880E4F">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{og_image or BASE + '/assets/og.png'}">
+<meta name="twitter:image" content="{og_image or BASE + '/og-image.png'}">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
@@ -391,7 +391,7 @@ BUILDER_FAQS = [
     ("How does the Pattern Generator work?",
      "Pick a stitch and a number of rows (and optionally a second stitch for alternating bands of 2 rows) and the generator assembles a complete written pattern. Every instruction line is quoted verbatim from that stitch's own published step-by-step guide in this library — the generator invents nothing. You can count the pattern row by row with the counter, save it as a project, or print the pattern card."),
     ("How much yarn do I need for a crochet blanket?",
-     "It depends on the blanket size, yarn weight, stitch and your tension, so no single number is honest. Pick a finished size from the blanket sizes chart on this page, work a swatch, and put your own stitch and row counts into the gauge & yardage calculator — it scales them to your size and estimates the yarn. Buy a little more than the estimate, in the same dye lot."),
+     "It depends on the blanket size, yarn weight, stitch and your tension, so no single number is honest. The blanket yarn estimator page gives a range by size, stitch and yarn weight (a worsted throw is roughly 1,250–2,850 yards depending on stitch); then work a swatch and put your own stitch and row counts into the gauge & yardage calculator — it scales them to your size and estimates the yarn. Buy a little more than the estimate, in the same dye lot."),
     ("How accurate is the gauge & yardage calculator?",
      "It is an estimate, and the page says so: it assumes each stitch uses about three times its own width in yarn, which is a common rule of thumb. Your tension, the stitch pattern and the yarn itself all change how much yarn a project actually uses, so buy a little more than the estimate."),
 ]
@@ -905,6 +905,8 @@ def hooks_page():
          "Old UK (imperial) sizes survive in vintage patterns and second-hand hooks. Modern UK patterns give millimetres, like the rest of the world. This chart converts all three systems."),
         ("What size crochet hook should I use for worsted or DK yarn?",
          "Worsted (weight 4) usually takes a 5.0–5.5 mm hook (US H-8 to I-9); DK (weight 3) usually takes 4.0–4.5 mm (US G-6 to 7). The yarn label prints its recommended hook — start there, then swatch: for amigurumi go one or two sizes smaller so the fabric closes up, and for drapey lace go larger."),
+        ("What size crochet hook for amigurumi?",
+         "One to two sizes smaller than the yarn label says. Worsted (weight 4) that labels a 5.0–5.5 mm hook for blankets usually takes a 3.5–4.0 mm hook for amigurumi; DK (weight 3) takes 2.75–3.5 mm; sport (weight 2) takes 2.25–3.0 mm. The smaller hook closes the fabric so stuffing cannot show through. If you can see light through the stitches, go down a size."),
         ("My hook has no size printed — how can I tell?",
          "Measure the shaft diameter with a ruler or a knitting needle gauge: the shaft (not the head) in millimetres IS the hook size."),
     ]
@@ -919,6 +921,27 @@ def hooks_page():
   <table class="data"><thead><tr><th>Metric</th><th>US size</th><th>Old UK size</th></tr></thead>
   <tbody>{rows}</tbody></table>
   <p class="small">Steel hooks for thread crochet use a different numbering (higher number = finer hook) and are not covered by this chart.</p>
+</section>
+<section>
+  <h2>What size hook for amigurumi? (smaller than the label)</h2>
+  <p>Yarn labels recommend a hook for drape — blankets and clothes. Amigurumi wants the opposite:
+  firm, dense fabric so the toy holds its shape and white stuffing never peeks through. So makers
+  deliberately go <strong>one to two sizes smaller than the label</strong>. Starting points:</p>
+  <table class="data"><thead><tr><th>Yarn weight</th><th>Label hook (drape)</th><th>Amigurumi hook (tight)</th></tr></thead>
+  <tbody>
+  <tr><th>1 — Super fine / fingering</th><td>2.25–3.5 mm</td><td>1.75–2.5 mm</td></tr>
+  <tr><th>2 — Fine / sport</th><td>3.5–4.5 mm</td><td>2.25–3.0 mm</td></tr>
+  <tr><th>3 — Light / DK</th><td>4.5–5.5 mm</td><td>2.75–3.5 mm</td></tr>
+  <tr><th>4 — Medium / worsted</th><td>5.0–5.5 mm (H-8 to I-9)</td><td>3.5–4.0 mm (E-4 to G-6)</td></tr>
+  <tr><th>5 — Bulky / chunky</th><td>5.5–6.5 mm</td><td>4.5–5.5 mm</td></tr>
+  <tr><th>6 — Super bulky / plush</th><td>8–9 mm</td><td>5.0–6.5 mm</td></tr>
+  </tbody></table>
+  <p><strong>The light test:</strong> work a few rounds of single crochet (UK double), hold it up to a
+  window — if light shows through many gaps, go down a size. Push a pinch of stuffing inside and
+  squeeze: if fibres poke through, go down half or one size. Too small is also real: if your hand
+  aches after a few rounds, go up a size. Our <a href="/patterns/amigurumi-bunny/">amigurumi bunny</a>
+  uses a 3.5 mm hook for exactly this reason. Plush/chenille yarn: judge by the thin core thread,
+  not the fluff, and expect to go far below the label size.</p>
 </section>
 <section>
   <h2>Common questions</h2>
@@ -960,6 +983,322 @@ def yarn_page():
     return page("Yarn Weight Chart — DK, Worsted, Chunky | Crochet Library",
                 "The yarn weight chart 0–7: lace, super fine, fine, light (DK), medium (worsted), bulky (chunky), super bulky and jumbo — hook ranges and uses.",
                 "/yarn-weights/", body, faq_ld(faqs))
+
+
+# ------------------------------------------------- blanket yardage (17 Dec slot)
+# Model stated on the page: worsted (weight 4) yards per square inch by stitch
+# density, scaled by yarn weight. Ranges, not promises; the swatch-weigh
+# calculator below it is the accurate route. Static table and JS use the
+# same numbers so they can never disagree.
+BLANKET_STITCH = {  # slug: (label, low yd/sq in, high yd/sq in) at weight 4
+    "sc": ("Single crochet (UK double) — dense", 0.65, 0.95),
+    "hdc": ("Half double crochet (UK half treble)", 0.52, 0.78),
+    "dc": ("Double crochet (UK treble) — drapier", 0.42, 0.62),
+    "open": ("Granny / open / mesh stitches", 0.45, 0.68),
+    "textured": ("Textured — waffle, bobble, cables", 0.75, 1.05),
+}
+BLANKET_WEIGHT = {  # slug: (label, yardage factor vs worsted)
+    "2": ("2 — Fine / sport", 1.30),
+    "3": ("3 — Light / DK", 1.15),
+    "4": ("4 — Medium / worsted / aran", 1.00),
+    "5": ("5 — Bulky / chunky", 0.80),
+    "6": ("6 — Super bulky", 0.65),
+}
+BLANKET_SIZES = [  # (label, width in, length in)
+    ("Baby / receiving — 30 × 36 in", 30, 36),
+    ("Lapghan / toddler — 36 × 48 in", 36, 48),
+    ("Throw — 50 × 60 in", 50, 60),
+    ("Twin — 66 × 90 in", 66, 90),
+    ("Queen — 90 × 100 in", 90, 100),
+    ("King — 108 × 100 in", 108, 100),
+]
+
+
+def _yd_range(area, stitch, weight="4"):
+    _l, lo, hi = BLANKET_STITCH[stitch]
+    f = BLANKET_WEIGHT[weight][1]
+    r50 = lambda v: int(round(v / 50.0) * 50)
+    return r50(area * lo * f), r50(area * hi * f)
+
+
+def blanket_page():
+    faqs = [
+        ("How much yarn do I need for a throw blanket?",
+         "For a 50 × 60 in throw in worsted (weight 4) yarn, plan on roughly 1,950–2,850 yards in single crochet (UK double), 1,550–2,350 in half double, or 1,250–1,850 in double crochet (UK treble). Published charts disagree by up to two times because gauge and stitch density move the real number that much — weigh a swatch (calculator above) for your own figure, then buy about 10% extra in one dye lot."),
+        ("How many skeins of yarn for a blanket?",
+         "Divide the yards you will buy by the yards printed on one skein's label, and round up. Example: a worsted throw in half double crochet at the top of its range is 2,350 yards; add 10% and that is about 2,585 yards, which is 13 skeins of 200 yards. Never count balls without reading the label — the same weight of yarn can hold very different lengths."),
+        ("Why do blanket yardage charts disagree so much?",
+         "Because they assume different gauges. A tight crocheter and a loose crocheter can use 30% more or less yarn for the identical blanket, dense stitches (single crochet, waffle) use far more than open ones (double crochet, granny, mesh), and some charts quietly include a safety margin while others do not. That is why this page gives a range by stitch and a swatch-weighing calculator instead of one confident number."),
+        ("How much yarn for a baby blanket?",
+         "A 30 × 36 in baby blanket in worsted takes roughly 700–1,050 yards in single crochet or 450–650 yards in double crochet (UK treble). In DK (weight 3) add about 15% more yards. Baby blankets are small enough that one extra ball in the same dye lot is cheap insurance."),
+        ("How much chunky yarn for a blanket?",
+         "Thicker yarn covers area faster, so you need fewer yards but more balls, because chunky skeins hold less length. A 50 × 60 in throw in bulky (weight 5) half double crochet is roughly 1,250–1,900 yards; in super bulky (weight 6), roughly 1,000–1,550 yards. Always divide by the yards on your label, not by a typical ball."),
+        ("What is the most accurate way to estimate blanket yarn?",
+         "Weigh a swatch. Crochet at least 6 × 6 in in your exact yarn, hook and stitch, weigh it in grams, and scale by area: blanket grams = swatch grams × (blanket area ÷ swatch area). The calculator on this page does that arithmetic and turns it into balls to buy. It beats every chart because it uses your tension, not an average stranger's."),
+    ]
+    rows = ""
+    for label, w, l in BLANKET_SIZES:
+        cells = ""
+        for st in ("sc", "hdc", "dc"):
+            lo, hi = _yd_range(w * l, st)
+            cells += f"<td>{lo:,}–{hi:,}</td>"
+        rows += f"<tr><th>{label}</th>{cells}</tr>"
+    size_opts = "".join(
+        f'<option value="{w}x{l}"{" selected" if (w, l) == (50, 60) else ""}>{label}</option>'
+        for label, w, l in BLANKET_SIZES)
+    stitch_opts = "".join(
+        f'<option value="{k}"{" selected" if k == "hdc" else ""}>{v[0]}</option>'
+        for k, v in BLANKET_STITCH.items())
+    weight_opts = "".join(
+        f'<option value="{k}"{" selected" if k == "4" else ""}>{v[0]}</option>'
+        for k, v in BLANKET_WEIGHT.items())
+    body = f"""
+<section class="hero">
+  <p class="kicker">Free · No sign-up · Runs on your device</p>
+  <h1>How much yarn for a <span>crochet blanket?</span></h1>
+  <p class="lede">Short answer for the blanket most people mean — a 50 × 60 in throw in worsted
+  (weight 4): about <strong>1,950–2,850 yards</strong> in single crochet (UK double),
+  <strong>1,550–2,350</strong> in half double, <strong>1,250–1,850</strong> in double crochet
+  (UK treble). Charts online disagree by up to two times because gauge moves the real number
+  that much. Use the estimator for a planning range, then weigh a swatch for <em>your</em> number.</p>
+</section>
+<section class="tool" data-blanket>
+  <h2>Blanket yarn estimator</h2>
+  <div class="filters">
+    <label class="fld">Blanket size
+      <select data-bl-size>{size_opts}<option value="custom">Custom size below</option></select>
+    </label>
+    <label class="fld">Width (inches)
+      <input type="number" data-bl-w min="1" step="any" inputmode="decimal" value="50">
+    </label>
+    <label class="fld">Length (inches)
+      <input type="number" data-bl-l min="1" step="any" inputmode="decimal" value="60">
+    </label>
+    <label class="fld">Yarn weight
+      <select data-bl-weight>{weight_opts}</select>
+    </label>
+    <label class="fld">Stitch
+      <select data-bl-stitch>{stitch_opts}</select>
+    </label>
+    <label class="fld">Yards in one skein (from the label)
+      <input type="number" data-bl-skein min="1" step="any" inputmode="decimal" value="200">
+    </label>
+  </div>
+  <p class="calc-out" data-bl-out role="status"></p>
+  <p>
+    <button type="button" class="btn" data-bl-copy>Copy my estimate</button>
+    <button type="button" class="btn ghost" data-bl-print>Print</button>
+    <button type="button" class="btn ghost" data-bl-clear>Clear saved choices</button>
+  </p>
+  <p class="small" data-bl-status role="status"></p>
+  <p class="small"><strong>How this estimate works, plainly:</strong> worsted yarn use per square inch
+  by stitch density (single crochet 0.65–0.95 yd, half double 0.52–0.78, double 0.42–0.62,
+  granny/open 0.45–0.68, textured 0.75–1.05), scaled by yarn weight (DK ×1.15, bulky ×0.80,
+  super bulky ×0.65). It is a planning range, not a promise — your tension decides where in the
+  range you land. Choices are saved on this device only.</p>
+</section>
+<section class="tool" data-swatch>
+  <h2>The accurate way: weigh a swatch</h2>
+  <p>Crochet a swatch at least 6 × 6 in in your exact yarn, hook and stitch, weigh it, and scale
+  by area. This uses your tension, so it beats every chart — including ours.</p>
+  <div class="filters">
+    <label class="fld">Swatch width (inches)
+      <input type="number" data-sw-w min="0" step="any" inputmode="decimal" placeholder="e.g. 6">
+    </label>
+    <label class="fld">Swatch length (inches)
+      <input type="number" data-sw-l min="0" step="any" inputmode="decimal" placeholder="e.g. 6">
+    </label>
+    <label class="fld">Swatch weight (grams)
+      <input type="number" data-sw-g min="0" step="any" inputmode="decimal" placeholder="e.g. 18">
+    </label>
+    <label class="fld">One ball (grams, from the label)
+      <input type="number" data-sw-ballg min="0" step="any" inputmode="decimal" placeholder="e.g. 100">
+    </label>
+    <label class="fld">One ball (yards, from the label, optional)
+      <input type="number" data-sw-ballyd min="0" step="any" inputmode="decimal" placeholder="e.g. 200">
+    </label>
+  </div>
+  <p class="calc-out" data-sw-out role="status">Enter your swatch numbers — the blanket size above is used.</p>
+  <p class="small">Formula: blanket grams = swatch grams × (blanket area ÷ swatch area). Balls to buy
+  adds 10% for the border, joins and mistakes, rounded up. Buy them all in one dye lot.</p>
+</section>
+<section>
+  <h2>Worsted blanket yardage chart (yards, by stitch)</h2>
+  <div class="tbl-wrap"><table class="data"><thead><tr><th>Blanket</th>
+  <th>Single crochet<br>(UK double)</th><th>Half double</th><th>Double crochet<br>(UK treble)</th></tr></thead>
+  <tbody>{rows}</tbody></table></div>
+  <p class="small">Weight 4 (worsted/aran) planning ranges from the same model as the estimator.
+  DK needs about 15% more yards; bulky about 20% fewer; super bulky about 35% fewer.
+  Sizes are the standard finished sizes in the <a href="/pattern-builder/#blanket-sizes">blanket sizes chart</a>;
+  check <a href="/yarn-weights/">yarn weights</a> and <a href="/hook-sizes/">hook sizes</a> before you buy.</p>
+</section>
+<section>
+  <h2>Answer in 10 seconds</h2>
+  <h3>How much yarn for a throw?</h3>
+  <p>50 × 60 in, worsted: 1,950–2,850 yd single crochet, 1,550–2,350 half double, 1,250–1,850 double crochet (UK treble).</p>
+  <h3>How many skeins is that?</h3>
+  <p>Top of the range plus 10%, divided by the yards on your label, rounded up — a half-double throw is about 13 skeins of 200 yd.</p>
+  <h3>Why is my number different from another chart?</h3>
+  <p>Gauge. Tight and loose crocheters differ by 30% or more on the same blanket. Weigh a swatch and the argument ends.</p>
+  <p class="small">Free · No sign-up · Runs on your device · No watermark. Ready to start?
+  <a href="/patterns/">Free blanket patterns</a> · <a href="/pattern-builder/#gauge-calculator">Gauge &amp; yardage calculator</a> ·
+  <a href="/what-do-i-need-to-start-crochet/">What do I need to start?</a></p>
+</section>
+<section>
+  <h2>Common questions</h2>
+  {faq_html(faqs)}
+</section>
+""" + BLANKET_JS
+    ld = faq_ld(faqs) + ('<script type="application/ld+json">' + json.dumps({
+        "@context": "https://schema.org", "@type": "WebApplication",
+        "name": "Crochet Blanket Yarn Estimator", "url": BASE + "/how-much-yarn-for-a-blanket/",
+        "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}) + "</script>")
+    return page("How Much Yarn for a Crochet Blanket? Chart & Estimator",
+                "How much yarn for a crochet blanket? A 50x60 throw in worsted takes 1,550-2,350 yards in half double crochet. Free estimator by size, stitch and yarn weight.",
+                "/how-much-yarn-for-a-blanket/", body, ld)
+
+
+BLANKET_JS = """
+<script>
+(function () {
+  var STITCH = {sc:[0.65,0.95], hdc:[0.52,0.78], dc:[0.42,0.62], open:[0.45,0.68], textured:[0.75,1.05]};
+  var WEIGHT = {"2":1.30, "3":1.15, "4":1.00, "5":0.80, "6":0.65};
+  function r50(v) { return Math.round(v / 50) * 50; }
+  function estimate(w, l, weight, stitch, skeinYd) {
+    var area = w * l, f = WEIGHT[weight], s = STITCH[stitch];
+    var lo = r50(area * s[0] * f), hi = r50(area * s[1] * f);
+    var buy = hi * 1.10;
+    return {lo: lo, hi: hi, buyYd: Math.round(buy),
+            skeins: skeinYd > 0 ? Math.ceil(buy / skeinYd) : null,
+            loM: Math.round(lo * 0.9144), hiM: Math.round(hi * 0.9144)};
+  }
+  function swatch(sw, sl, grams, bw, bl, ballG, ballYd) {
+    var totalG = grams * (bw * bl) / (sw * sl);
+    var out = {totalG: Math.round(totalG), buyG: Math.round(totalG * 1.10),
+               balls: ballG > 0 ? Math.ceil(totalG * 1.10 / ballG) : null,
+               yards: (ballG > 0 && ballYd > 0) ? Math.round(totalG / ballG * ballYd) : null};
+    return out;
+  }
+  if (typeof window !== "undefined") window.__blanketCalc = {estimate: estimate, swatch: swatch};
+  if (typeof document === "undefined") return;
+  var root = document.querySelector("[data-blanket]");
+  if (!root) return;
+  var $ = function (s) { return root.querySelector(s); };
+  var size = $("[data-bl-size]"), w = $("[data-bl-w]"), l = $("[data-bl-l]"),
+      weight = $("[data-bl-weight]"), stitch = $("[data-bl-stitch]"),
+      skein = $("[data-bl-skein]"), out = $("[data-bl-out]"), status = $("[data-bl-status]");
+  var KEY = "crochetlib-blanket";
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved) { size.value = saved.size; w.value = saved.w; l.value = saved.l;
+                 weight.value = saved.weight; stitch.value = saved.stitch; skein.value = saved.skein; }
+  } catch (e) {}
+  function fmt(n) { return n.toLocaleString("en-US"); }
+  function render() {
+    var W = parseFloat(w.value), L = parseFloat(l.value), sk = parseFloat(skein.value);
+    if (!(W > 0 && L > 0)) { out.textContent = "Enter a width and length to see your estimate."; return null; }
+    var e = estimate(W, L, weight.value, stitch.value, sk);
+    var txt = "About " + fmt(e.lo) + "–" + fmt(e.hi) + " yards (" + fmt(e.loM) + "–" + fmt(e.hiM) +
+              " m). Buy about " + fmt(e.buyYd) + " yards" +
+              (e.skeins ? " — that is " + e.skeins + " skeins of " + fmt(sk) + " yd" : "") +
+              ", all in one dye lot.";
+    out.textContent = txt;
+    try { localStorage.setItem(KEY, JSON.stringify({size: size.value, w: w.value, l: l.value,
+          weight: weight.value, stitch: stitch.value, skein: skein.value})); } catch (err) {}
+    renderSwatch(W, L);
+    return txt;
+  }
+  var swRoot = document.querySelector("[data-swatch]");
+  function renderSwatch(W, L) {
+    if (!swRoot) return;
+    var q = function (s) { return parseFloat(swRoot.querySelector(s).value); };
+    var sw = q("[data-sw-w]"), sl = q("[data-sw-l]"), g = q("[data-sw-g]"),
+        bg = q("[data-sw-ballg]"), byd = q("[data-sw-ballyd]");
+    var so = swRoot.querySelector("[data-sw-out]");
+    if (!(sw > 0 && sl > 0 && g > 0)) {
+      so.textContent = "Enter your swatch numbers — the blanket size above is used."; return;
+    }
+    var r = swatch(sw, sl, g, W, L, bg, byd);
+    so.textContent = "Your swatch says about " + fmt(r.totalG) + " g of yarn for this blanket" +
+      (r.yards ? " (about " + fmt(r.yards) + " yards)" : "") + ". Buy about " + fmt(r.buyG) + " g" +
+      (r.balls ? " — " + r.balls + " balls" : "") + ", one dye lot.";
+  }
+  size.addEventListener("change", function () {
+    if (size.value !== "custom") { var p = size.value.split("x"); w.value = p[0]; l.value = p[1]; }
+    render();
+  });
+  [w, l, weight, stitch, skein].forEach(function (el) {
+    el.addEventListener("input", render); el.addEventListener("change", render);
+  });
+  if (swRoot) swRoot.querySelectorAll("input").forEach(function (el) {
+    el.addEventListener("input", render);
+  });
+  $("[data-bl-copy]").addEventListener("click", function () {
+    var txt = render(); if (!txt) return;
+    var full = "Crochet blanket yarn estimate (" + w.value + " x " + l.value + " in): " + txt +
+               " Estimate only — weigh a swatch for your own number. crochet-library.pages.dev/how-much-yarn-for-a-blanket/";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(full).then(function () { status.textContent = "Copied."; },
+        function () { status.textContent = full; });
+    } else { status.textContent = full; }
+  });
+  $("[data-bl-print]").addEventListener("click", function () { window.print(); });
+  $("[data-bl-clear]").addEventListener("click", function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    status.textContent = "Saved choices cleared from this device.";
+  });
+  render();
+})();
+</script>
+"""
+
+
+def beginner_page():
+    faqs = [
+        ("What size crochet hook should a beginner use?",
+         "A 5 mm (US H-8) hook with worsted weight-4 yarn is the standard beginner pairing — big enough to see stitches, small enough to control."),
+        ("What is the difference between US and UK crochet terms?",
+         "The same stitch has different names: US single crochet is UK double crochet, and US double crochet is UK treble. Our dictionary shows both on every page."),
+        ("How much yarn do I need for a blanket?",
+         "It depends on size, stitch and yarn weight: a 50 × 60 in throw in worsted is roughly 1,250–2,850 yards depending on stitch. The blanket yarn estimator gives your size and stitch, and weighing a swatch gives your exact number."),
+        ("How much yarn do I need for a blanket?",
+     "A 50 × 60 in throw in worsted (weight 4) is roughly 1,950–2,850 yards in single crochet (UK double), 1,550–2,350 in half double, or 1,250–1,850 in double crochet (UK treble). Gauge decides where in the range you land — the blanket yarn estimator gives your size and stitch, and weighing a swatch gives your exact number."),
+    ("Can I sell what I make from these patterns?",
+         "Yes — finished items you make by hand from Crochet Library patterns may be sold. Please do not redistribute the pattern text itself; link to the pattern page instead."),
+    ]
+    body = f"""
+<section class="hero">
+  <p class="kicker">Complete beginner</p>
+  <h1>What do I need to <span>start crochet?</span></h1>
+  <p class="lede">Less than you think: one hook, one ball of yarn, scissors and a blunt yarn needle.
+  The expensive mistake is buying a full set before you know whether you enjoy it.</p>
+</section>
+<section>
+  <h2>The starter kit</h2>
+  <ul class="notes">
+    <li><strong>Hook: 5 mm (US H-8)</strong> — the most forgiving size for learning. Check conversions on the <a href="/hook-sizes/">hook size chart</a>.</li>
+    <li><strong>Yarn: smooth, light-coloured worsted (weight 4)</strong> — you can see your stitches. Avoid black, fluffy or splitty yarn for your first project. See <a href="/yarn-weights/">yarn weights explained</a>.</li>
+    <li><strong>Scissors and a yarn needle</strong> for ends.</li>
+    <li><strong>Stitch markers</strong> — safety pins work fine at first.</li>
+  </ul>
+  <h2>Where to start</h2>
+  <p>Follow the <a href="/learn/">learn-in-order path</a>: chain, single crochet (UK double crochet),
+  then double crochet (UK treble). US and UK terms differ, so every stitch page shows both — and the
+  <a href="/us-uk-terms/">US vs UK terms guide</a> explains the shift. Your first finishable project:
+  a granny square from the <a href="/patterns/">free patterns</a>.</p>
+  <h2>How much yarn for a blanket?</h2>
+  <p>It depends on size, stitch and yarn weight — a 50 × 60 in throw in worsted is roughly
+  1,250–2,850 yards depending on stitch, and gauge changes everything. Use the
+  <a href="/how-much-yarn-for-a-blanket/">blanket yarn estimator</a> for your size and stitch,
+  then weigh a swatch for your own exact number.</p>
+  <h2>Answer in 10 seconds</h2>
+  {faq_html(faqs)}
+  <p class="small">Free · No sign-up · US &amp; UK terms on every page.</p>
+</section>"""
+    return page("What Do I Need to Start Crochet? Beginner Kit & Hook",
+                "Complete beginner crochet kit: one 5mm hook, smooth worsted yarn, scissors and a yarn needle — plus where to start in the stitch dictionary.",
+                "/what-do-i-need-to-start-crochet/", body, faq_ld(faqs))
 
 
 def learn_page():
@@ -1110,7 +1449,19 @@ def home_page():
     <a class="card" href="/hook-sizes/"><span class="card-title">Hook Size Chart</span><span class="card-ex">Millimetres, US letters and old UK numbers, converted.</span><span class="card-go">Convert →</span></a>
     <a class="card" href="/yarn-weights/"><span class="card-title">Yarn Weight Chart</span><span class="card-ex">DK, worsted, chunky — what the numbers 0–7 actually mean.</span><span class="card-go">Read →</span></a>
     <a class="card" href="/abbreviations/"><span class="card-title">Abbreviations Glossary</span><span class="card-ex">Every abbreviation, with the ones that change meaning across the Atlantic flagged.</span><span class="card-go">Look up →</span></a>
+    <a class="card" href="/how-much-yarn-for-a-blanket/"><span class="card-title">How Much Yarn for a Blanket?</span><span class="card-ex">Estimator by size, stitch and yarn weight — plus the swatch-weigh method that beats every chart.</span><span class="card-go">Estimate →</span></a>
+    <a class="card" href="/what-do-i-need-to-start-crochet/"><span class="card-title">Complete Beginner Kit</span><span class="card-ex">One 5 mm hook, one ball of worsted, scissors, a yarn needle — what to buy first and what to skip.</span><span class="card-go">Start →</span></a>
   </div>
+</section>
+<section>
+  <p class="eyebrow">Answer in 10 seconds</p>
+  <h2>The three questions everyone asks first.</h2>
+  <h3>What size crochet hook should a beginner use?</h3>
+  <p>A 5 mm (US H-8) hook with worsted weight-4 yarn is the standard beginner pairing — big enough to see stitches, small enough to control. <a href="/what-do-i-need-to-start-crochet/">The full starter kit</a>.</p>
+  <h3>What is the difference between US and UK crochet terms?</h3>
+  <p>The same stitch has different names: US single crochet is UK double crochet, and US double crochet is UK treble. Our dictionary shows both on every page.</p>
+  <h3>How much yarn do I need for a blanket?</h3>
+  <p>A 50 × 60 in throw in worsted is roughly 1,950–2,850 yards in single crochet, 1,550–2,350 in half double, 1,250–1,850 in double crochet (UK treble) — gauge decides where you land. <a href="/how-much-yarn-for-a-blanket/">Estimate yours, then weigh a swatch</a>.</p>
 </section>
 <section class="band">
   <p class="eyebrow">06 · Honest Answers</p>
@@ -1193,6 +1544,8 @@ PAGES["abbreviations/index.html"] = abbreviations_page()
 PAGES["hook-sizes/index.html"] = hooks_page()
 PAGES["yarn-weights/index.html"] = yarn_page()
 PAGES["learn/index.html"] = learn_page()
+PAGES["how-much-yarn-for-a-blanket/index.html"] = blanket_page()
+PAGES["what-do-i-need-to-start-crochet/index.html"] = beginner_page()
 PAGES["pattern-builder/index.html"] = builder_page()
 PAGES["about/index.html"] = about_page()
 PAGES["privacy/index.html"] = privacy_page()
@@ -1218,6 +1571,8 @@ def build():
         "patterns/index.html": ["learn/index.html", "pattern-builder/index.html", "stitches/index.html", "yarn-weights/index.html"],
         "about/index.html": ["stitches/index.html", "patterns/index.html", "learn/index.html", "us-uk-terms/index.html"],
         "privacy/index.html": ["about/index.html", "stitches/index.html", "patterns/index.html", "learn/index.html"],
+        "how-much-yarn-for-a-blanket/index.html": ["yarn-weights/index.html", "hook-sizes/index.html", "patterns/index.html", "pattern-builder/index.html"],
+        "what-do-i-need-to-start-crochet/index.html": ["learn/index.html", "hook-sizes/index.html", "how-much-yarn-for-a-blanket/index.html", "patterns/index.html"],
     }
     for rel, html in PAGES.items():
         if rel not in ("index.html", "404.html") and "Related pages" not in html:
@@ -1235,7 +1590,7 @@ def build():
             f.write(html)
     urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += [f"<url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>" for u in sorted(urls)]
+    sm += [f"<url><loc>{u}</loc><lastmod>2026-12-17</lastmod></url>" for u in sorted(urls)]
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(sm) + "\n")

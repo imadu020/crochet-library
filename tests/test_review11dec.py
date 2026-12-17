@@ -11,7 +11,7 @@ def check(name, ok):
         fails.append(name)
 
 pages = [f for f in sorted(glob.glob("**/*.html", recursive=True)) if f != "404.html"]
-check("72 indexable pages", len(pages) == 72)
+check("74 indexable pages", len(pages) == 74)
 for f in pages:
     s = open(f).read()
     t = html.unescape(re.search(r"<title>(.*?)</title>", s, re.S).group(1))
@@ -53,6 +53,6 @@ check("puff counts 26/32", has("puff-stitch-beanie", "(26 puffs.)") and has("puf
 check("filet 40 dc chain 43", has("filet-crochet-table-runner", "Chain 43") and has("filet-crochet-table-runner", "40 double crochets"))
 
 sm = open("sitemap.xml").read()
-check("sitemap 72 urls", sm.count("<loc>") == 72)
+check("sitemap 74 urls", sm.count("<loc>") == 74)
 print("\n" + ("ALL REVIEW CHECKS PASSED" if not fails else f"{len(fails)} FAILURES: {fails}"))
 sys.exit(1 if fails else 0)

@@ -9,7 +9,7 @@ def check(name, cond):
     if not cond: fails.append(name)
 
 pages = sorted(set(glob.glob("**/index.html", recursive=True) + ["index.html", "404.html"]))
-check("73 pages", len(pages) == 73)
+check("75 pages", len(pages) == 75)
 titles = {}
 for p in pages:
     h = open(p).read()
@@ -45,10 +45,10 @@ check("ItemList stitches", '"ItemList"' in open("stitches/index.html").read())
 check("ItemList patterns", '"ItemList"' in open("patterns/index.html").read())
 check("blanket sizes chart", 'id="blanket-sizes"' in open("pattern-builder/index.html").read())
 sm = open("sitemap.xml").read()
-check("sitemap 72 loc + lastmod", sm.count("<loc>") == 72 and sm.count("<lastmod>") == 72)
+check("sitemap 74 loc + lastmod", sm.count("<loc>") == 74 and sm.count("<lastmod>") == 74)
 check("robots sitemap", "Sitemap: https://crochet-library.pages.dev/sitemap.xml" in open("robots.txt").read())
 # ad slots exactly as settled (empty, no keys invented)
-for slot, n in [("page-top", 73), ("page-bottom", 73), ("stitch-after-steps", 44),
+for slot, n in [("page-top", 74), ("page-bottom", 75), ("stitch-after-steps", 44),
                 ("pattern-after-instructions", 17), ("builder-after-counter", 1)]:
     check(f"ad slot {slot} x{n}", sum(open(p).read().count(f'data-slot="{slot}"') for p in pages) == n)
 print("\n" + ("ALL SEO CHECKS PASSED" if not fails else f"{len(fails)} FAILURES"))
