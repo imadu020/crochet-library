@@ -991,7 +991,7 @@ def yarn_page():
 # calculator below it is the accurate route. Static table and JS use the
 # same numbers so they can never disagree.
 BLANKET_STITCH = {  # slug: (label, low yd/sq in, high yd/sq in) at weight 4
-    "sc": ("Single crochet (UK double) — dense", 0.65, 0.95),
+    "sc": ("Single crochet (UK double)", 0.65, 0.95),
     "hdc": ("Half double crochet (UK half treble)", 0.52, 0.78),
     "dc": ("Double crochet (UK treble) — drapier", 0.42, 0.62),
     "open": ("Granny / open / mesh stitches", 0.45, 0.68),
@@ -1000,17 +1000,17 @@ BLANKET_STITCH = {  # slug: (label, low yd/sq in, high yd/sq in) at weight 4
 BLANKET_WEIGHT = {  # slug: (label, yardage factor vs worsted)
     "2": ("2 — Fine / sport", 1.30),
     "3": ("3 — Light / DK", 1.15),
-    "4": ("4 — Medium / worsted / aran", 1.00),
+    "4": ("4 — Worsted / aran", 1.00),
     "5": ("5 — Bulky / chunky", 0.80),
     "6": ("6 — Super bulky", 0.65),
 }
 BLANKET_SIZES = [  # (label, width in, length in)
-    ("Baby / receiving — 30 × 36 in", 30, 36),
-    ("Lapghan / toddler — 36 × 48 in", 36, 48),
-    ("Throw — 50 × 60 in", 50, 60),
-    ("Twin — 66 × 90 in", 66, 90),
-    ("Queen — 90 × 100 in", 90, 100),
-    ("King — 108 × 100 in", 108, 100),
+    ("Baby 30 × 36 in", 30, 36),
+    ("Lapghan 36 × 48 in", 36, 48),
+    ("Throw 50 × 60 in", 50, 60),
+    ("Twin 66 × 90 in", 66, 90),
+    ("Queen 90 × 100 in", 90, 100),
+    ("King 108 × 100 in", 108, 100),
 ]
 
 
@@ -1080,7 +1080,7 @@ def blanket_page():
     <label class="fld">Stitch
       <select data-bl-stitch>{stitch_opts}</select>
     </label>
-    <label class="fld">Yards in one skein (from the label)
+    <label class="fld">Yards per skein (label)
       <input type="number" data-bl-skein min="1" step="any" inputmode="decimal" value="200">
     </label>
   </div>
