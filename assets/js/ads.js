@@ -8,7 +8,7 @@
    code as the "native" value (never borrow another site's key). */
 window.ADS_CONFIG = {
   slots: {
-    native: ""
+    "native": "<script async data-cfasync=\"false\" src=\"https://bauval.org/21/7d5eb71d525a5ae78c67a0a60b39b778\"></script><div id=\"container-7d5eb71d525a5ae78c67a0a60b39b778\"></div>"
   }
 };
 
