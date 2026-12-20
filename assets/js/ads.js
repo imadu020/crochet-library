@@ -1,57 +1,23 @@
-/* Crochet Library — ad loader (fleet pattern).
-   Adsterra registration is part of the launch chain: slots stay EMPTY
-   (placeholders) until the site's own invoke keys exist, then they are
-   pasted into ADS_CONFIG below exactly like sibling sites.
-   page-top = 728x90 banner · page-bottom = 300x250 banner + Native banner.
-   In-content slots (added 7 Dec, ads catch-up): stitch-after-steps (stitch
-   pages, right after the step-by-step section), pattern-after-instructions
-   (pattern pages, right after the Instructions section) and
-   builder-after-counter (Pattern Builder, under the row-counter tool) —
-   each a 300x250 unit, in-flow and labelled "Advertisement" when filled,
-   never fixed/sticky/overlay. No popunder, no social bar — ever.
-   Empty slots remove themselves. */
+/* Crochet Library — ad loader.
+   20 Dec 2026 (ChatGPT Batch5 + Imad ads order): exactly ONE Native slot
+   per page, in-flow near the tool/steps/result, labelled "Advertisement"
+   when filled. No popunder, no social bar, no Smartlink, no banners.
+   KEY OWED: no Adsterra keys exist for this site yet, so the slot below
+   is EMPTY and removes itself — nothing shows, no blank box. When the
+   site's own Native unit is registered in Adsterra, paste its invoke
+   code as the "native" value (never borrow another site's key). */
 window.ADS_CONFIG = {
   slots: {
-    /* "page-top": "<script>atOptions={'key':'PASTE_728x90_KEY','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_728x90_KEY/invoke.js\"></script>", */
-    /* "page-bottom": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://HOST/21/PASTE_NATIVE_KEY/invoke.js\"></script><div id=\"container-PASTE_NATIVE_KEY\"></div>", */
-    /* "stitch-after-steps": "<script>atOptions={'key':'PASTE_STITCH_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_STITCH_300x250_KEY/invoke.js\"></script>", */
-    /* "pattern-after-instructions": "<script>atOptions={'key':'PASTE_PATTERN_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_PATTERN_300x250_KEY/invoke.js\"></script>", */
-    /* "builder-after-counter": "<script>atOptions={'key':'PASTE_BUILDER_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_BUILDER_300x250_KEY/invoke.js\"></script>" */
-  },
-  /* Labelled footer Smartlink goes here when the site's key exists:
-     smartlink: "https://HOST/4/PASTE_SMARTLINK_KEY" (rendered in the footer as "Sponsored") */
-  smartlink: ""
+    native: ""
+  }
 };
 
-/* Loader (16 Dec 2026 ads audit fix, fleet pattern from image-tools):
-   - Slots load ONE AT A TIME. Banner units share the global
-     `atOptions`; injecting both at once let the second unit's config
-     overwrite the first before its script ran, so at most one banner
-     could show. Sequential loading keeps each config with its script.
-   - The label appears only when an ad actually fills.
-   - A slot whose ad never fills removes itself after 20s (was 4.5s,
-     which deleted slow-filling ads on mobile connections).
-   - A slot hidden by CSS at this width (728px leader on phones) is
-     not loaded at all — no invisible impressions.
-   - Empty config (keys not yet captured): every slot removes itself
-     at once, nothing shows, no blank box. Paste this site's own
-     Adsterra codes into ADS_CONFIG above when they exist. */
+/* Loader: the label appears only when the ad actually fills; a slot
+   whose ad never fills removes itself after 20s; an empty config (key
+   still owed) removes the slot at once. */
 (function () {
   var cfg = window.ADS_CONFIG || { slots: {} };
   function run() {
-    if (cfg.smartlink) {
-      var foot = document.querySelector(".site-foot-in, footer .foot-in, footer");
-      if (foot && !foot.querySelector(".ad-sponsored")) {
-        var p = document.createElement("p");
-        p.className = "small ad-sponsored";
-        var a = document.createElement("a");
-        a.href = cfg.smartlink;
-        a.rel = "sponsored noopener";
-        a.textContent = "Sponsored";
-        p.appendChild(a);
-        foot.appendChild(p);
-      }
-    }
     var queue = Array.prototype.slice.call(
       document.querySelectorAll(".ad-slot[data-slot]"));
     function filled(el) {

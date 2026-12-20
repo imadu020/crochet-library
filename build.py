@@ -237,10 +237,7 @@ def directory():
 
 
 def foot():
-    # Smartlink: when this site's Adsterra Smartlink key exists, add the labelled
-    # "Sponsored" footer link here (fleet pattern — see assets/js/ads.js config).
-    return f"""<div class="ad-slot" data-slot="page-bottom"></div>
-</main>
+    return f"""</main>
 {sisters()}
 <footer class="site-foot">
   <div class="site-foot-in">
@@ -268,33 +265,38 @@ def breadcrumb_ld(title, path):
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
-# 16 Dec 2026 ads audit: the 728x90 leader sits BELOW the hero, never
-# above it (fleet pattern). head() no longer emits it; page() inserts
-# it after the hero section, or at the top of the body on hero-less
-# pages. The loader viewport-gates it on phones.
-LEADER_SLOT = '<div class="ad-slot leader-slot" data-slot="page-top"></div>\n'
+# 20 Dec 2026 (ChatGPT Batch5 + Imad ads order): exactly ONE Native slot
+# per page, near the tool/steps/result. Stitch pages carry it after the
+# steps, pattern pages after the instructions, the builder under the row
+# counter, home/converter/blanket estimator after their tool; every other
+# page gets it right after the hero (first screen, near the content).
+# No popunder, social bar, Smartlink or banners. The Native key is OWED
+# (no Adsterra keys exist for this site yet): the empty slot self-removes
+# in assets/js/ads.js until the site's own Native code is pasted there.
+NATIVE_SLOT = '<div class="ad-slot" data-slot="native"></div>\n'
 
 
-def _leader_below_hero(body):
+def _native_below_hero(body):
     i = body.find('class="hero')
     if i == -1:
         i = body.find("hero-band")
     if i == -1:
-        return LEADER_SLOT + body
+        return NATIVE_SLOT + body
     start = body.rfind("<section", 0, i)
     if start == -1:
-        return LEADER_SLOT + body
+        return NATIVE_SLOT + body
     depth = 0
     for m in re.finditer(r"</?section\b[^>]*>", body[start:]):
         depth += -1 if m.group(0).startswith("</") else 1
         if depth == 0:
             end = start + m.end()
-            return body[:end] + "\n" + LEADER_SLOT + body[end:]
-    return LEADER_SLOT + body
+            return body[:end] + "\n" + NATIVE_SLOT + body[end:]
+    return NATIVE_SLOT + body
 
 
 def page(title, desc, path, body, ld_extra="", og_image=None, og_alt=None):
-    body = _leader_below_hero(body)
+    if 'data-slot=' not in body:
+        body = _native_below_hero(body)
     if path != "/":
         ld_extra = ld_extra + breadcrumb_ld(title, path)
     return head(title, desc, path, ld_extra, og_image=og_image, og_alt=og_alt) + body + (directory() if path == "/" else "") + foot()
@@ -413,8 +415,8 @@ def builder_page():
     <label class="fld">Project name
       <input type="text" data-pb-name placeholder="e.g. Sunday blanket" autocomplete="off">
     </label>
-    <label class="fld">Stitch
-      <select data-pb-stitch>{stitch_options()}</select>
+    <label class="fld" for="pb-stitch">Stitch
+      <select id="pb-stitch" aria-label="Stitch for the row counter" data-pb-stitch>{stitch_options()}</select>
     </label>
     <label class="fld">Target rows (optional)
       <input type="number" data-pb-target min="0" step="1" inputmode="numeric" placeholder="e.g. 94">
@@ -422,9 +424,9 @@ def builder_page():
   </div>
   <div class="pb-reminder" data-pb-reminder></div>
   <div class="pb-counter">
-    <button type="button" class="pb-btn" data-pb-minus aria-label="Subtract one row">−</button>
+    <button type="button" class="pb-btn" data-pb-minus aria-label="Subtract one row"><span aria-hidden="true">−</span></button>
     <div class="pb-count-box"><span class="pb-count" data-pb-count>0</span><span class="pb-count-label">rows done</span></div>
-    <button type="button" class="pb-btn" data-pb-plus aria-label="Add one row">+</button>
+    <button type="button" class="pb-btn" data-pb-plus aria-label="Add one row"><span aria-hidden="true">+</span></button>
   </div>
   <div class="pb-progress"><div class="pb-bar" data-pb-bar></div></div>
   <p class="calc-out" data-pb-progress-text></p>
@@ -437,7 +439,7 @@ def builder_page():
   <p class="small">Honest limitation: projects are saved on this device only (browser local storage) —
   they do not sync to other devices, and clearing your browser data deletes them. No account, nothing uploaded.</p>
 </section>
-<div class="ad-slot" data-slot="builder-after-counter"></div>
+<div class="ad-slot" data-slot="native"></div>
 <section class="tool generator" id="pattern-generator" data-generator>
   <h2>Pattern Generator — make a pattern from any stitch</h2>
   <p>Pick a stitch and how many rows you want, and the generator assembles a complete written
@@ -447,11 +449,11 @@ def builder_page():
   bands of 2 rows. Then count it with the row counter above (it shows the current row's instruction
   as you go), save it as a project, or print the pattern card.</p>
   <div class="filters">
-    <label class="fld">Stitch
-      <select data-pg-stitch>{stitch_options("double-crochet")}</select>
+    <label class="fld" for="pg-stitch">Stitch
+      <select id="pg-stitch" aria-label="Stitch for the generated pattern" data-pg-stitch>{stitch_options("double-crochet")}</select>
     </label>
-    <label class="fld">Second stitch for alternating bands (optional)
-      <select data-pg-stitch2><option value="">None — one stitch throughout</option>{stitch_options()}</select>
+    <label class="fld" for="pg-stitch2">Second stitch for alternating bands (optional)
+      <select id="pg-stitch2" aria-label="Second stitch for alternating bands (optional)" data-pg-stitch2><option value="">None — one stitch throughout</option>{stitch_options()}</select>
     </label>
     <label class="fld">Rows
       <input type="number" data-pg-rows min="1" max="500" step="1" inputmode="numeric" value="20">
@@ -598,7 +600,7 @@ def stitch_page(st):
   <h2>How to crochet {esc(st['us'].lower())} step by step (US terms)</h2>
   <div class="steps">{steps_html}</div>
 </section>
-<div class="ad-slot" data-slot="stitch-after-steps"></div>
+<div class="ad-slot" data-slot="native"></div>
 <section class="safe-box">
   <h2>Yarn &amp; hook notes</h2>
   <p>{esc(st['yarn'])}</p>
@@ -715,7 +717,7 @@ def pattern_page(p):
   <h2>How to crochet it — row-by-row instructions</h2>
   <div class="steps steps-1col">{ins}</div>
 </section>
-<div class="ad-slot" data-slot="pattern-after-instructions"></div>
+<div class="ad-slot" data-slot="native"></div>
 <section class="safe-box">
   <h2>Finishing</h2>
   <p>{esc(p['finishing'])}</p>
@@ -821,6 +823,7 @@ def terms_page():
   <p class="calc-out" data-conv-out>—</p>
   <p class="small">The rule behind the whole chart: UK names sit one step taller than US names for the same stitch.</p>
 </section>
+<div class="ad-slot" data-slot="native"></div>
 <section class="tool" id="pattern-converter">
   <h2>Convert a whole pattern</h2>
   <p>Paste a line, a round or a whole pattern and every stitch term is rewritten in the other
@@ -829,8 +832,8 @@ def terms_page():
   Each term is converted exactly once, so nothing shifts twice. It all runs in your browser;
   nothing you paste is sent anywhere.</p>
   <div class="filters">
-    <label class="fld">My pattern is written in
-      <select data-pattern-dir><option value="us-uk">US terms → convert to UK</option><option value="uk-us">UK terms → convert to US</option></select>
+    <label class="fld" for="pattern-dir">My pattern is written in
+      <select id="pattern-dir" aria-label="Pattern term system to convert from" data-pattern-dir><option value="us-uk">US terms → convert to UK</option><option value="uk-us">UK terms → convert to US</option></select>
     </label>
   </div>
   <label class="fld">Paste your pattern
@@ -1097,6 +1100,7 @@ def blanket_page():
   super bulky ×0.65). It is a planning range, not a promise — your tension decides where in the
   range you land. Choices are saved on this device only.</p>
 </section>
+<div class="ad-slot" data-slot="native"></div>
 <section class="tool" data-swatch>
   <h2>The accurate way: weigh a swatch</h2>
   <p>Crochet a swatch at least 6 × 6 in in your exact yarn, hook and stitch, weigh it, and scale
@@ -1379,7 +1383,7 @@ def home_page():
     body = f"""
 <section class="hero hero-deep">
   <p class="kicker">Free · No sign-up · US &amp; UK terms on every page</p>
-  <h1>Make a pattern from <span>any stitch</span>.</h1>
+  <h1>Make a pattern from <span>any stitch</span></h1>
   <p class="lede">A stitch dictionary of {N_STITCHES} stitches — each with its US term <em>and</em> its UK term,
   step-by-step instructions and an illustration — plus {N_PATTERNS} free original patterns. Built because
   "US single crochet = UK double crochet" has ruined more blankets than bad yarn ever will.</p>
@@ -1409,13 +1413,14 @@ def home_page():
     tap-friendly row counter, the stitch's own row-repeat reminder, an optional target with progress %,
     and projects you can resume any time.</p>
     <div class="filters">
-      <label class="fld">Pick a stitch
-        <select data-builder-stitch>{stitch_options("double-crochet")}</select>
+      <label class="fld" for="home-builder-stitch">Pick a stitch
+        <select id="home-builder-stitch" aria-label="Pick a stitch to start counting" data-builder-stitch>{stitch_options("double-crochet")}</select>
       </label>
     </div>
     <p><button type="button" class="btn" data-builder-start>Start counting →</button></p>
     <p class="small">Free · No sign-up · Projects are saved on this device only — they do not sync between devices.</p>
   </div>
+  <div class="ad-slot" data-slot="native"></div>
   <div class="tool builder-teaser">
     <h3>Generate the pattern itself</h3>
     <p>The <a href="/pattern-builder/#pattern-generator">Pattern Generator</a> turns any stitch in the
@@ -1528,7 +1533,8 @@ def not_found():
     return head("Page not found — Crochet Library", "That page is not here.", "/404.html", noindex=True) + """
 <section class="hero"><p class="kicker">Page not found</p><h1>404 — <span>that stitch got dropped</span></h1>
 <p class="lede">The page does not exist, but the stitch or pattern you want probably does:</p>
-<p><a class="btn" href="/stitches/">Browse the stitch dictionary</a> <a class="btn ghost" href="/patterns/">Free patterns</a></p></section>""" + foot()
+<p><a class="btn" href="/stitches/">Browse the stitch dictionary</a> <a class="btn ghost" href="/patterns/">Free patterns</a></p></section>
+<div class="ad-slot" data-slot="native"></div>""" + foot()
 
 
 PAGES = {}
@@ -1582,8 +1588,7 @@ def build():
                 f'<li><a href="/{_pp.replace("index.html", "")}">{_titles[_pp].split(" — ")[0].split(" | ")[0]}</a></li>'
                 for _pp in _picks)
             _block = f'<section><h2>Related pages</h2><ul class="notes">{_links}</ul></section>\n'
-            html = html.replace('<div class="ad-slot" data-slot="page-bottom"></div>',
-                                _block + '<div class="ad-slot" data-slot="page-bottom"></div>', 1)
+            html = html.replace('</main>', _block + '</main>', 1)
         path = os.path.join(ROOT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:

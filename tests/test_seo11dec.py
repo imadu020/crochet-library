@@ -47,9 +47,15 @@ check("blanket sizes chart", 'id="blanket-sizes"' in open("pattern-builder/index
 sm = open("sitemap.xml").read()
 check("sitemap 74 loc + lastmod", sm.count("<loc>") == 74 and sm.count("<lastmod>") == 74)
 check("robots sitemap", "Sitemap: https://crochet-library.pages.dev/sitemap.xml" in open("robots.txt").read())
-# ad slots exactly as settled (empty, no keys invented)
-for slot, n in [("page-top", 74), ("page-bottom", 75), ("stitch-after-steps", 44),
-                ("pattern-after-instructions", 17), ("builder-after-counter", 1)]:
-    check(f"ad slot {slot} x{n}", sum(open(p).read().count(f'data-slot="{slot}"') for p in pages) == n)
+# ads (20 Dec 2026): exactly one Native slot per page, key owed/empty,
+# no popunder/social/smartlink/banner slots anywhere
+check("one native slot per page x75",
+      all(open(p).read().count('data-slot="native"') == 1 for p in pages))
+check("no other ad slots",
+      all(open(p).read().count("data-slot=") == 1 for p in pages))
+ads_js = open("assets/js/ads.js").read()
+check("native key empty (owed, not invented)", 'native: ""' in ads_js)
+check("no smartlink/popunder/banner code in ads.js",
+      not any(w in ads_js.lower() for w in ("smartlink:", "atOptions".lower(), "728x90", "300x250")))
 print("\n" + ("ALL SEO CHECKS PASSED" if not fails else f"{len(fails)} FAILURES"))
 sys.exit(1 if fails else 0)
